@@ -1,0 +1,113 @@
+name: Build portable installers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  package:
+    name: Package ${{ matrix.rid }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            runner: ubuntu-24.04
+            native: Linux x86_64
+            guide: LINUX.md
+          - rid: linux-arm64
+            runner: ubuntu-24.04-arm
+            native: Linux aarch64
+            guide: LINUX.md
+          - rid: osx-x64
+            runner: macos-15-intel
+            native: Darwin x86_64
+            guide: MACOS.md
+          - rid: osx-arm64
+            runner: macos-15
+            native: Darwin arm64
+            guide: MACOS.md
+    env:
+      RID: ${{ matrix.rid }}
+      EXPECTED_NATIVE: ${{ matrix.native }}
+      PLATFORM_GUIDE: ${{ matrix.guide }}
+      BUNDLE: HeroheroTV-1.7.0-${{ matrix.rid }}
+      WIDGET: HeroheroTV-1.7.0-public.wgt
+      DOTNET_NOLOGO: '1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up the SDK pinned by the installer
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: portable/global.json
+
+      - name: Verify native runner and release widget
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(uname -s) $(uname -m)" = "$EXPECTED_NATIVE"
+          gh release download v1.7.0 --repo "$GITHUB_REPOSITORY" \
+            --pattern "$WIDGET" --dir "$RUNNER_TEMP"
+          WIDGET_SHA256="$(tr -d '[:space:]' < release-widget.sha256 | tr '[:upper:]' '[:lower:]')"
+          cd "$RUNNER_TEMP"
+          printf '%s  %s\n' "$WIDGET_SHA256" "$WIDGET" | shasum -a 256 -c -
+
+      - name: Restore locked dependencies and publish
+        working-directory: portable
+        run: |
+          set -euo pipefail
+          widget_property="-p:WidgetPath=$RUNNER_TEMP/$WIDGET"
+          dotnet restore HeroheroTV.csproj --locked-mode "$widget_property"
+          dotnet publish HeroheroTV.csproj --no-restore -c Release -r "$RID" \
+            --self-contained true "$widget_property" -o "$RUNNER_TEMP/$BUNDLE"
+
+      - name: Assemble and test the unpacked distribution
+        run: |
+          set -euo pipefail
+          bundle_dir="$RUNNER_TEMP/$BUNDLE"
+          binary="$bundle_dir/herohero-tv"
+          chmod 755 "$binary"
+          cp "docs/$PLATFORM_GUIDE" "$bundle_dir/README.md"
+          cp "docs/${PLATFORM_GUIDE%.md}.cs.md" "$bundle_dir/README.cs.md"
+          cp portable/README.md "$bundle_dir/CLI.md"
+          mkdir -p "$bundle_dir/licenses"
+          "$binary" --licenses > "$bundle_dir/licenses/Installer.txt"
+          test -s "$bundle_dir/licenses/Installer.txt"
+          cp app/vendor/{Apache-2.0.txt,hls-LICENSE.txt,qrcode-LICENSE.txt} "$bundle_dir/licenses/"
+          mkdir -p dist
+          tar -czf "dist/$BUNDLE.tar.gz" -C "$RUNNER_TEMP" "$BUNDLE"
+          test_dir="$(mktemp -d)"
+          tar -xzf "dist/$BUNDLE.tar.gz" -C "$test_dir"
+          cd "$test_dir/$BUNDLE"
+          test -x ./herohero-tv
+          for lang in en cs; do
+            ./herohero-tv --lang "$lang" --help
+            ./herohero-tv --lang "$lang" --self-test
+          done
+          cd "$GITHUB_WORKSPACE/dist"
+          shasum -a 256 "$BUNDLE.tar.gz" > "$BUNDLE.tar.gz.sha256"
+          cat "$BUNDLE.tar.gz.sha256" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the tested archive and checksum
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ${{ env.BUNDLE }}
+          path: |
+            dist/${{ env.BUNDLE }}.tar.gz
+            dist/${{ env.BUNDLE }}.tar.gz.sha256
+          if-no-files-found: error
+          compression-level: 0

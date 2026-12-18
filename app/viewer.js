@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  var t = TVI18n.t;
   function el(id) { return document.getElementById(id); }
   var search = el('searchBox'), login = el('loginBox'), results = el('results'), status = el('status');
   var view, sequence = 0, authenticated = false, accountPending = false, accountRevision = 0;
@@ -20,7 +21,7 @@
     showDetail(post,card);
   },bindImage,refreshImages);
   function homePage() {
-    change('home','Domů');
+    change('home',t('home'));
     el('homeNav').focus();
     shelves.enter();
   }
@@ -57,14 +58,14 @@
   }
   function accountChanged(value) {
     authenticated = value;
-    el('account').textContent = value ? 'Můj účet' : 'Přihlásit se';
+    el('account').textContent = value ? t('account') : t('signIn');
   }
   function addCards(items, people) {
     var first;
     items.forEach(function (item) {
       var card = document.createElement('button');
       card.className = 'card';
-      var title = item.name || item.title || (people ? 'Profil' : 'Příspěvek');
+      var title = item.name || item.title || (people ? t('profile') : t('post'));
       if (item.image && /^https:\/\//i.test(item.image)) {
         var image = document.createElement('img');
         image.alt = '';
@@ -74,7 +75,7 @@
       var name = document.createElement('strong');
       name.textContent = title;
       card.appendChild(name);
-      var detail = [item.locked ? 'Pouze pro předplatitele' : '', item.subtitle].filter(Boolean).join(' · ');
+      var detail = [item.locked ? t('subscribersOnly') : '', item.subtitle].filter(Boolean).join(' · ');
       if (detail) {
         var small = document.createElement('small');
         small.textContent = detail;
@@ -93,7 +94,7 @@
     return first;
   }
   function discover(focusResults) {
-    change('search','Hledat tvůrce');
+    change('search',t('findCreators'));
     el('query').value = searchTerm;
     var first = addCards(lastSearch, true);
     (focusResults && first ? first : el('query')).focus();
@@ -101,31 +102,31 @@
   search.onsubmit = async function (event) {
     event.preventDefault();
     var term = el('query').value.trim();
-    if (!term) { say('Zadej jméno tvůrce nebo pořadu.'); el('query').focus(); return; }
+    if (!term) { say(t('searchMissing')); el('query').focus(); return; }
     var id = ++sequence;
     searchTerm = term;
     lastSearch = [];
     results.textContent = '';
-    say('Hledám…');
+    say(t('searching'));
     try {
       var items = await provider().search(term);
       if (id !== sequence) return;
       lastSearch = items;
       var first = addCards(items, true);
-      say(first ? '' : 'Žádný tvůrce neodpovídá tomuto hledání.');
+      say(first ? '' : t('searchEmpty'));
       if (first) first.focus();
-    } catch (_) { if (id === sequence) say('Hledání se nezdařilo. Zkus to znovu.'); }
+    } catch (_) { if (id === sequence) say(t('searchError')); }
   };
-  async function posts(person, cursor) {
+  async function posts(person, cursor, keepFocus) {
     if (!cursor) {
       selectedCreator = person;
-      change('posts',person.name || person.title || 'Příspěvky');
+      change('posts',person.name || person.title || t('posts'));
       el('back').focus();
     }
     var id = ++sequence;
     var more = el('more');
     if (more) more.remove();
-    say('Načítám příspěvky…');
+    say(t('loadingPosts'));
     function nextButton(label, next) {
       var button = document.createElement('button');
       button.id = 'more';
@@ -138,15 +139,15 @@
       var items = await provider().posts(person,cursor);
       if (id !== sequence) return;
       var first = addCards(items, false);
-      say(!first && !cursor ? 'Na tomto profilu nejsou dostupné příspěvky.' : '');
+      say(!first && !cursor ? t('noPosts') : '');
       nextCursor = items.cursor;
-      if (nextCursor && nextCursor !== cursor) nextButton('Další příspěvky',nextCursor);
-      if (first && subscription.hidden && detailPanel.hidden) first.focus();
+      if (nextCursor && nextCursor !== cursor) nextButton(t('morePosts'),nextCursor);
+      if (first && !keepFocus && subscription.hidden && detailPanel.hidden) first.focus();
     } catch (_) {
       if (id !== sequence) return;
-      say('Příspěvky se nepodařilo načíst.');
-      var retry = nextButton('Zkusit znovu',cursor);
-      if (subscription.hidden && detailPanel.hidden) retry.focus();
+      say(t('postsError'));
+      var retry = nextButton(t('retry'),cursor);
+      if (!keepFocus && subscription.hidden && detailPanel.hidden) retry.focus();
     }
   }
   function setExpanded(expanded) {
@@ -154,7 +155,7 @@
     description.tabIndex = expanded ? 0 : -1;
     description.scrollTop = 0;
     expand.setAttribute('aria-expanded',String(expanded));
-    expand.textContent = expanded ? 'Sbalit popis' : 'Celý popis';
+    expand.textContent = expanded ? t('collapse') : t('expand');
   }
   var postHistory, detailMedia;
   function loadDetailMedia(post, history) {
@@ -178,13 +179,13 @@
   }
   function showPlaybackChoices() {
     var resume = !selectedPost.locked && postHistory.seconds > 0;
-    el('detailPlay').textContent = resume ? 'Pokračovat od ' + TVHistory.time(postHistory.seconds) : 'Přehrát';
+    el('detailPlay').textContent = resume ? t('resumeAt', {time:TVHistory.time(postHistory.seconds)}) : t('play');
     var alternate = resume && postHistory.alternate;
     var other = el('detailOther');
     other.hidden = !alternate;
     if (alternate) {
       el('detailPlay').textContent += postHistory.webFirst ? ' · web' : ' · TV';
-      other.textContent = 'Pokračovat od ' + TVHistory.time(alternate) + (postHistory.webFirst ? ' · TV' : ' · web');
+      other.textContent = t('resumeAt', {time:TVHistory.time(alternate)}) + (postHistory.webFirst ? ' · TV' : ' · web');
     }
     el('detailStart').hidden = !resume;
   }
@@ -194,7 +195,7 @@
     showPlaybackChoices();
     detailMedia = null;
     if (!post.locked) {
-      if (!history.seconds) el('detailPlay').textContent = 'Načítám pozici…';
+      if (!history.seconds) el('detailPlay').textContent = t('loadingPosition');
       loadDetailMedia(post,history).catch(function () {});
     }
     postCard = card;
@@ -203,10 +204,10 @@
     document.body.classList.add('reading');
     detailPanel.hidden = false;
     detailPanel.scrollTop = 0;
-    el('detailBack').textContent = view === 'home' ? '← Zpět domů' : '← Zpět na příspěvky';
-    el('detailTitle').textContent = post.title || 'Příspěvek';
+    el('detailBack').textContent = view === 'home' ? t('backHome') : t('backPosts');
+    el('detailTitle').textContent = post.title || t('post');
     var date = post.date ? new Date(post.date) : null;
-    el('detailMeta').textContent = [post.creator || (selectedCreator && selectedCreator.name), date && !isNaN(date.getTime()) ? date.toLocaleDateString('cs-CZ') : ''].filter(Boolean).join(' · ');
+    el('detailMeta').textContent = [post.creator || (selectedCreator && selectedCreator.name), date && !isNaN(date.getTime()) ? date.toLocaleDateString(TVI18n.language) : ''].filter(Boolean).join(' · ');
     var photo = el('detailImage');
     photo.hidden = !/^https:\/\//i.test(post.image || '');
     bindImage(photo, photo.hidden ? '' : post.image);
@@ -221,7 +222,7 @@
     link.removeAttribute('href');
     if (/^https:\/\/herohero\.co\//.test(post.webUrl || '')) link.href = post.webUrl;
     link.hidden = !post.locked || !link.hasAttribute('href');
-    el('detailStatus').textContent = post.locked ? 'Pouze pro předplatitele tohoto tvůrce.' : '';
+    el('detailStatus').textContent = post.locked ? t('creatorSubscribers') : '';
     var focus = [el('detailPlay'),el('detailSubscribe'),link,el('detailBack')].find(function (node) {return !node.hidden;});
     focus.focus();
   }
@@ -262,17 +263,17 @@
       if (webUrl) fallback.focus();
       else note.scrollIntoView({block:'nearest'});
     }
-    note.textContent = 'Otevírám pořad…';
+    note.textContent = t('opening');
     try {
       var media = await loadDetailMedia(post,history);
       if (id !== playSequence || detailPanel.hidden) return;
       if (!media || !/^https:\/\//i.test(media.url)) {
-        note.textContent = 'U tohoto příspěvku není dostupné video ani zvuk.';
+        note.textContent = t('noMedia');
         offerWeb();
         return;
       }
       note.textContent = '';
-      window.TVPlayer.open(media, post.title || post.name || 'Přehrávání',card,webUrl,{
+      window.TVPlayer.open(media, post.title || post.name || t('playback'),card,webUrl,{
         startSeconds:chosen === null ? history.seconds : chosen,
         onPosition:history.save,
         onClose:function () {
@@ -284,7 +285,7 @@
       });
       refreshImages();
     } catch (_) {
-      if (id === playSequence) { note.textContent = 'Pořad se nepodařilo otevřít. Zkus to znovu nebo otevři web Herohero.'; offerWeb(); }
+      if (id === playSequence) { note.textContent = t('openError'); offerWeb(); }
     }
   }
   function feedButton(cursor, label) {
@@ -295,11 +296,11 @@
     results.appendChild(button);
     return button;
   }
-  async function loadFeed(cursor) {
+  async function loadFeed(cursor, keepFocus) {
     var id = ++sequence;
     var more = el('more');
     if (more) more.remove();
-    say('Načítám odběry…');
+    say(t('loadingSubscriptions'));
     try {
       var items = await provider().feed(cursor);
       if (id !== sequence) return;
@@ -311,42 +312,50 @@
       feedItems = feedItems.concat(additions);
       var first = addCards(additions,true);
       feedCursor = items.cursor || null;
-      var next = feedCursor ? feedButton(feedCursor,'Další tvůrci') : null;
-      say(feedItems.length || next ? '' : 'Zatím nikoho neodebíráš ani nesleduješ.');
-      (first || next || el('discover')).focus();
+      var next = feedCursor ? feedButton(feedCursor,t('moreCreators')) : null;
+      say(feedItems.length || next ? '' : t('noSubscriptions'));
+      if (!keepFocus) (first || next || el('discover')).focus();
     } catch (_) {
       if (id !== sequence) return;
-      say('Odběry se nepodařilo načíst.');
-      feedButton(cursor,'Zkusit znovu').focus();
+      say(t('subscriptionsError'));
+      var retry = feedButton(cursor,t('retry'));
+      if (!keepFocus) retry.focus();
     }
   }
-  function feed() {
-    change('feed','Moje odběry');
+  function feed(keepFocus) {
+    change('feed',t('subscriptions'));
     feedItems = [];
     feedCursor = null;
-    if (!authenticated) { say('Pro zobrazení odběrů se přihlas ke svému účtu Herohero.'); el('account').focus(); return; }
-    return loadFeed(null);
+    if (!authenticated) { say(t('signInSubscriptions')); el('account').focus(); return; }
+    return loadFeed(null,keepFocus === true);
   }
   function backToCreators() {
     if (originPage === 'feed') {
-      change('feed','Moje odběry');
+      change('feed',t('subscriptions'));
       addCards(feedItems,true);
-      if (feedCursor) feedButton(feedCursor,'Další tvůrci');
+      if (feedCursor) feedButton(feedCursor,t('moreCreators'));
     } else discover(true);
     var card = results.children[originIndex];
     if (card) { card.focus(); window.scrollTo(0,originScroll); }
   }
   function account() {
-    change('account', authenticated ? 'Můj účet' : 'Přihlášení');
+    change('account', authenticated ? t('account') : t('accountLogin'));
     (authenticated ? el('logout') : el('email')).focus();
   }
   login.onsubmit = async function (event) {
     event.preventDefault();
     if (accountPending) return;
+    var email = el('email'), secret = el('password');
+    if (!email.validity.valid || !secret.value) {
+      var field = email.validity.valid ? secret : email;
+      say(t(field === secret ? 'enterPassword' : email.validity.valueMissing ? 'enterEmail' : 'invalidEmail'));
+      field.focus();
+      return;
+    }
     accountPending = true;
     ++accountRevision;
     var id = sequence;
-    say('Přihlašuji…');
+    say(t('signingIn'));
     var password = el('password').value;
     el('password').value = '';
     try {
@@ -357,7 +366,7 @@
       homePage();
     } catch (_) {
       if (id === sequence) {
-        say('Přihlášení se nezdařilo. Zkontroluj e-mail, heslo a připojení.');
+        say(t('signInError'));
         el('password').focus();
       }
     } finally { accountPending = false; }
@@ -373,13 +382,26 @@
       // A fresh document releases the previous account's cards, player
       // callbacks and pending UI requests. Each account keeps its own history.
       window.location.reload();
-    } catch (_) { say('Odhlášení se nezdařilo. Zkus to znovu.'); }
+    } catch (_) { say(t('signOutError')); }
     finally { accountPending = false; }
   };
   el('homeNav').onclick = homePage;
   el('library').onclick = feed;
   el('discover').onclick = function () { discover(false); };
   el('account').onclick = account;
+  el('language').onclick = function () {
+    TVI18n.toggle();
+    accountChanged(authenticated);
+    if (view === 'search') {
+      var draft = el('query').value;
+      discover(false);
+      el('query').value = draft;
+    } else if (view === 'feed') feed(true);
+    else if (view === 'posts') posts(selectedCreator,null,true);
+    else if (view === 'account') account();
+    else homePage();
+    el('language').focus();
+  };
   el('back').onclick = backToCreators;
   function closeSubscription() {
     subscription.hidden = true;
@@ -391,7 +413,7 @@
     subscriptionButton = event.currentTarget;
     var url = profileURL(selectedCreator);
     if (!url) return;
-    el('subTitle').textContent = 'Předplatné · ' + selectedCreator.name;
+    el('subTitle').textContent = t('subscriptionFor', {name:selectedCreator.name});
     el('subStatus').textContent = '';
     el('openProfile').href = url;
     el('profileAddress').textContent = url;
@@ -414,7 +436,7 @@
       }
     } catch (_) {
       canvas.hidden = true;
-      el('subStatus').textContent = 'Použij uvedenou adresu nebo otevři profil v TV.';
+      el('subStatus').textContent = t('useAddress');
     }
     subscription.hidden = false;
     document.body.classList.add('subscribing');
@@ -428,9 +450,9 @@
     event.preventDefault();
     var control = new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/view', event.currentTarget.href);
     function failed() {
-      if (subscription.hidden && !detailPanel.hidden) el('detailStatus').textContent = 'Prohlížeč TV se nepodařilo otevřít.';
-      else if (subscription.hidden) say('Prohlížeč TV se nepodařilo otevřít.');
-      else el('subStatus').textContent = 'Prohlížeč se nepodařilo otevřít. Použij QR kód.';
+      if (subscription.hidden && !detailPanel.hidden) el('detailStatus').textContent = t('browserError');
+      else if (subscription.hidden) say(t('browserError'));
+      else el('subStatus').textContent = t('useQr');
     }
     try {
       tizen.application.launchAppControl(control, 'org.tizen.browser', null, function (e) {
@@ -511,12 +533,15 @@
       try { tizen.tvinputdevice.registerKey(key); } catch (_) {}
     });
   }
-  homePage();
-  var startup = sequence;
-  if (window.HeroAuth) window.HeroAuth.restore().then(function (value) {
-    if (accountRevision) return;
-    accountChanged(!!value);
-    if (value && sequence === startup && detailPanel.hidden) homePage();
-    else if (value && view === 'account' && !accountPending) account();
-  }).catch(function () {});
+  TVI18n.ready.then(function () {
+    if (!view) homePage();
+    var startup = sequence;
+    if (window.HeroAuth) window.HeroAuth.restore().then(function (value) {
+      if (accountRevision) return;
+      accountChanged(!!value);
+      if (value && view === 'home' && sequence === startup && detailPanel.hidden) homePage();
+      else if (value && view === 'account' && !accountPending) account();
+      else if (value && view === 'feed') feed();
+    }).catch(function () {});
+  });
 }());

@@ -4,6 +4,7 @@ icon.png
 style.css
 api.js
 auth.js
+i18n.js
 history.js
 hls-engine.js
 home.js

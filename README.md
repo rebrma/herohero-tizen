@@ -1,54 +1,72 @@
-# Herohero TV pro Samsung
+# Herohero TV for Samsung
 
-Neoficiální česká aplikace pro Samsung Smart TV s Tizenem 6.5 a novějším. Na televizi si vyhledáš tvůrce, otevřeš své odběry a pustíš si video nebo audio přímo dálkovým ovladačem. Na obrazovce **Domů** najdeš rozkoukané pořady i oblíbené epizody z Herohero.
+**English** · [Česky](README.cs.md)
 
-**Stažení pro Windows 10 a 11 (x64)** — v posledním vydání otevři **Assets** a stáhni `HeroheroTV-1.6.2-Setup.exe`. Průvodce obsahuje český obrázkový návod i samotnou televizní aplikaci. [Latest release](../../releases/latest)
+Watch the creators you subscribe to on Herohero with your Samsung TV remote. This unofficial app for **Tizen 6.5 or later** brings your subscriptions, unfinished episodes and video quality controls to the TV. The app and its installers are available in English and Czech.
 
-## Instalace na televizi
+## Download
 
-1. Připoj zapnutou televizi a počítač ke stejné domácí síti. Spusť stažený EXE a poznamenej si **IP tohoto počítače**, kterou průvodce zobrazí.
-2. Na TV otevři **Aplikace / Apps → Nastavení aplikací**. Zadej číslice **1 2 3 4 5**. Na některých modelech se zadávají přímo na stránce Apps. Na ovladači bez číslic použij klávesu **123**.
-3. V dialogu zapni **Developer mode**, do **Host PC IP** opiš adresu **počítače** z prvního kroku a potvrď. Restartuj televizor podle obrázků v průvodci.
-4. Na TV vyhledej **Síť → Stav sítě → Nastavení IP**. Adresu **televize** zadej do průvodce ve Windows. Postupně zvol **Připojit TV**, **Instalovat** a **Spustit na TV**.
-5. Na horní liště televizní aplikace zvol **Přihlásit se** a zadej e-mail a heslo svého účtu Herohero. V **Moje odběry** pak najdeš předplacené i sledované tvůrce.
+Open the **[latest release](../../releases/latest)** and download the installer for the computer you will use to set up the TV. Each package includes the signed TV widget.
 
-## Sledování a ovládání
+| Your computer | Download | Installation guide |
+|---|---|---|
+| Windows 10 or 11, x64 | `HeroheroTV-1.7.0-Setup.exe` | Illustrated guide inside the installer, with a language selector |
+| Linux, x86-64 or ARM64 | `HeroheroTV-1.7.0-linux-*.tar.gz` | [English](docs/LINUX.md) · [Česky](docs/LINUX.cs.md) |
+| macOS, Apple silicon or Intel | `HeroheroTV-1.7.0-osx-*.tar.gz` | [English](docs/MACOS.md) · [Česky](docs/MACOS.cs.md) |
 
-| Co chceš udělat | Jak na to |
-| --- | --- |
-| Najít epizodu | V **Hledat** zadej jméno tvůrce nebo název pořadu. Otevři profil, vyber příspěvek a v detailu zvol **Přehrát**. Veřejné profily můžeš procházet i před přihlášením. |
-| Navázat na sledování | Na **Domů → Pokračovat ve sledování** vyber epizodu. V detailu uvidíš čas pokračování. Když se místní pozice a pozice dostupná z webu liší, můžeš si vybrat. **Přehrát od začátku** spustí epizodu znovu. |
-| Přeskočit část pořadu | Na časové ose vyber okamžik šipkami **← →**. Jedno stisknutí posune náhled o deset sekund, podržení posouvá rychleji. **OK** potvrdí skok, **Zpět** výběr zruší. |
-| Změnit rozlišení | U podporovaného videa s více variantami otevři v přehrávači **Kvalita**. Výchozí volbou je **Nejvyšší**. Nabídka ukazuje rozlišení dostupná pro daný pořad. |
-| Předplatit si tvůrce | Na profilu nebo u zamčeného příspěvku vyber **Předplatné**. Načti QR kód telefonem a dokonči předplatné na oficiálním profilu Herohero pod stejným účtem. Po návratu obnov odběry. |
+To verify a download, compare its SHA-256 with the checksum file in the release. The OS-specific guides include the command.
 
-Aplikace si na TV pamatuje přihlášení pomocí obnovovacího tokenu. Heslo neukládá. **Můj účet → Odhlásit se** odstraní přihlašovací relaci. Místní historie přehrávání zůstane uložená pro příští přihlášení ke stejnému účtu.
+## Set up the TV
 
-## Když se instalace nedaří
+1. Connect the computer and the TV to the same home network. On Windows, open the installer and choose **English** or **Čeština**. On macOS or Linux, follow the terminal guide linked above.
+2. On the TV, open **Apps → App Settings** and enter **12345**. Some models accept the code directly on the Apps screen. On a remote without number buttons, use **123**.
+3. Switch **Developer mode** on. In **Host PC IP**, enter the **computer's IPv4 address**, confirm and restart the TV.
+4. On the TV, open **Network → Network Status → IP Settings**. Enter the **TV's IPv4 address** in the installer on the computer. Connect, install and launch.
+5. On the TV, choose **Sign in** and enter your own Herohero email address and password. Open your subscriptions to choose a creator.
 
-- **Průvodce TV nenajde.** Ověř v Apps, že po restartu vidíš **Develop Mode**. Zkontroluj obě IP adresy. Hostovská Wi-Fi nebo VPN může bránit přímému spojení mezi počítačem a TV. [Obrázkový návod k připojení](setup/docs/GUIDE-SOURCES.md)
-- **Televizor spojení hned ukončí.** Pokud je stejná TV připojená v Tizen Studiu nebo jiném instalátoru přes SDB, nejprve ji tam odpoj. Potom v průvodci znovu zvol **Připojit TV**.
-- **TV odmítne podpis při instalaci či aktualizaci.** Veřejný `HeroheroTV-1.6.2-public.wgt` z vydání je totožný s widgetem uvnitř EXE a má vývojový podpis Tizen Public. Pokud jej tvůj model nepřijme, spusť ze zdrojů `Instalovat.cmd` a použij vlastní certifikát Samsung pro svůj televizor. Při aktualizaci vlastní dřívější sestavy zachováš přihlášení a místní historii použitím stejného podpisového profilu. [Apps2Samsung CLI](https://github.com/Apps2Samsung/Apps2Samsung/releases/tag/v3.3.1)
-- **Windows zobrazí neznámého vydavatele.** Windows EXE nemá podpis Authenticode. Jeho integritu ověříš příkazem `Get-FileHash .\HeroheroTV-1.6.2-Setup.exe -Algorithm SHA256` a porovnáním s `HeroheroTV-1.6.2-SHA256.txt` z vydání. Podpis widgetu kontroluje až televize.
+<details>
+<summary>Show the sign-in screen on the TV</summary>
 
-## Sestavení ze zdrojů
+![Sign-in screen with empty fields on Samsung TV](setup/Assets/guide/07-login-en.png)
 
-Televizní klient je v [app/](app/), soubory zahrnuté do WGT určuje [app-files.txt](app-files.txt). S nainstalovaným Tizen CLI, SDB a podpisovým profilem Samsung spusť z kořene projektu v PowerShellu následující příkaz. Místo `MujProfil` zadej jméno svého profilu. Výstup najdeš v `dist/HeroheroTV.wgt`.
+</details>
+
+## Watch with the remote
+
+- **Home** shows episodes in progress and popular episodes. Select an episode to read its description, resume from an available checkpoint or start over. If the TV and web have different saved positions, you can choose between them.
+- Use **Left** and **Right** on the timeline to preview a position, **OK** to seek and **Back** to cancel. Playback defaults to the highest available quality. The player offers manual selection when a stream has multiple resolutions.
+- Search for a creator to browse their posts. To subscribe, open the creator's subscription screen and scan the QR code on a phone to finish on Herohero.
+- To switch the TV interface language with the remote, select **Čeština** or **English** on the top menu. The choice persists across restarts. Titles and descriptions stay in the language supplied by each creator.
+
+The app keeps a refresh token on the TV to restore your session. It does not save your password. Signing out clears the session. Local playback history is kept separately for each account.
+
+## Troubleshooting
+
+| What you see | What to check |
+|---|---|
+| The installer cannot reach the TV | After restarting, check for **Develop Mode** in Apps. Make sure Host PC IP is the computer and the installer target is the TV. Guest Wi-Fi and VPNs may block a local connection. |
+| The TV immediately closes the connection | Disconnect the same TV from Tizen Studio or any other active SDB installer, then reconnect. |
+| The TV rejects an update | Tizen checks the widget's author. For a previous private build, keep its original signing profile to preserve the installed app and its data. |
+| Windows reports an unknown publisher | The Windows executable is distributed without Authenticode. Compare `Get-FileHash .\HeroheroTV-1.7.0-Setup.exe -Algorithm SHA256` with the release checksum file. The TV verifies the widget signature separately. |
+
+## Building from source
+
+The television client lives in [app/](app/) and its packaging allowlist is [app-files.txt](app-files.txt). With Tizen CLI, SDB and a local Samsung signing profile configured, build a widget from the repository root in PowerShell:
 
 ```powershell
-.\Install-HeroheroTV.ps1 -BuildOnly -Profile "MujProfil"
+.\Install-HeroheroTV.ps1 -BuildOnly -Profile "MySigningProfile"
 ```
 
-Pro sestavení Windows průvodce použij .NET SDK podle [setup/global.json](setup/global.json). Stáhni veřejný WGT ze stejného vydání a ulož ho vedle složky se zdrojovým kódem. Poté z kořene projektu spusť následující příkaz.
+For the Windows installer, install the .NET SDK specified in [setup/global.json](setup/global.json). Download the public widget from the matching release and place it next to the source directory. Build from the repository root:
 
 ```powershell
-.\setup\Build.ps1 -WidgetPath ..\HeroheroTV-1.6.2-public.wgt -OutputDirectory .\dist
+.\setup\Build.ps1 -WidgetPath ..\HeroheroTV-1.7.0-public.wgt -OutputDirectory .\dist
 ```
 
-Vlastní distribuční profil Tizen Public vytváří [Build-PublicWgt.ps1](setup-tools/Build-PublicWgt.ps1). Soukromý adresář profilu uchovej mimo repozitář a při dalších vydáních použij stejný profil.
+See the [portable CLI project](portable/README.md) for Linux and macOS builds. The [Tizen Public signing script](setup-tools/Build-PublicWgt.ps1) can create a separate profile for your own distribution. Keep its private signing directory outside the repository and reuse it for subsequent updates.
 
-## Poděkování
+## Credits
 
-Přehrávač využívá **hls.js**, QR kódy generuje **qrcode-generator** a Windows průvodce se k TV připojuje pomocí **TizenSdb.Core**. Podmínky knihoven, licence runtime .NET a zdroje obrázků najdeš v přiložených souborech. [Licence TV knihoven](app/vendor/) · [Licence Windows součástí](setup/THIRD-PARTY.txt) · [Autoři návodových obrázků](setup/docs/GUIDE-SOURCES.md)
+The TV player uses hls.js and qrcode-generator. The installers use TizenSdb.Core to communicate with the TV. [TV library licenses](app/vendor/) · [Installer notices](setup/THIRD-PARTY.txt) · [Guide image credits](setup/docs/GUIDE-SOURCES.md)
 
-Pokud ti aplikace zpříjemní sledování, potěší mě hvězdička na GitHubu.
+If Herohero TV makes watching on your television easier, please consider giving the project a star.

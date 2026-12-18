@@ -6,6 +6,7 @@
   <title>Herohero TV</title>
   <link rel="stylesheet" href="style.css">
   <script src="$WEBAPIS/webapis/webapis.js"></script>
+  <script defer src="i18n.js"></script>
   <script defer src="auth.js"></script>
   <script defer src="api.js"></script>
   <script defer src="vendor/qrcode.js"></script>
@@ -21,75 +22,76 @@
 <body>
   <header>
     <div class="brand"><img src="icon.png" alt="">Herohero</div>
-    <nav aria-label="Nabídka">
-      <button id="homeNav">Domů</button>
-      <button id="library">Moje odběry</button>
-      <button id="discover">Hledat</button>
-      <button id="account">Přihlásit se</button>
-      <a id="website" href="https://herohero.co/">Otevřít web ↗</a>
+    <nav aria-label="Nabídka" data-i18n-aria="menu">
+      <button id="homeNav" data-i18n="home">Domů</button>
+      <button id="library" data-i18n="subscriptions">Moje odběry</button>
+      <button id="discover" data-i18n="search">Hledat</button>
+      <button id="account" data-i18n="signIn">Přihlásit se</button>
+      <a id="website" href="https://herohero.co/" data-i18n="openWeb">Otevřít web ↗</a>
+      <button id="language" type="button" data-i18n="switchLanguage" data-i18n-aria="switchLanguageLabel">English</button>
     </nav>
   </header>
   <main>
     <div id="homeScreen" hidden>
-      <section class="homeShelf" aria-labelledby="continueTitle"><h2 id="continueTitle">Pokračovat ve sledování</h2><div class="homeRail" id="continueRow"></div></section>
-      <section class="homeShelf" aria-labelledby="featuredTitle"><h2 id="featuredTitle">Oblíbené epizody</h2><div class="homeRail" id="featuredRow"></div></section>
+      <section class="homeShelf" aria-labelledby="continueTitle"><h2 id="continueTitle" data-i18n="continueWatching">Pokračovat ve sledování</h2><div class="homeRail" id="continueRow"></div></section>
+      <section class="homeShelf" aria-labelledby="featuredTitle"><h2 id="featuredTitle" data-i18n="popular">Oblíbené epizody</h2><div class="homeRail" id="featuredRow"></div></section>
     </div>
-    <button id="back" hidden>← Zpět</button>
-    <h1 id="heading">Hledat tvůrce</h1>
-    <button id="subscribe" hidden>Předplatné</button>
-    <form id="searchBox"><label for="query">Jméno nebo název pořadu</label><div class="row"><input id="query" type="search" maxlength="160" autocomplete="off"><button>Hledat</button></div></form>
-    <form id="loginBox" hidden>
-      <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
-      <label for="password">Heslo</label><input id="password" type="password" autocomplete="current-password" required>
-      <button>Přihlásit se</button>
+    <button id="back" hidden data-i18n="backArrow">← Zpět</button>
+    <h1 id="heading" data-i18n="findCreators">Hledat tvůrce</h1>
+    <button id="subscribe" hidden data-i18n="subscription">Předplatné</button>
+    <form id="searchBox"><label for="query" data-i18n="queryLabel">Jméno nebo název pořadu</label><div class="row"><input id="query" data-i18n-placeholder="queryHint" type="search" maxlength="160" autocomplete="off"><button data-i18n="search">Hledat</button></div></form>
+    <form id="loginBox" novalidate hidden>
+      <label for="email" data-i18n="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password" data-i18n="password">Heslo</label><input id="password" type="password" autocomplete="current-password" required>
+      <button data-i18n="signIn">Přihlásit se</button>
     </form>
-    <button id="logout" hidden>Odhlásit se</button>
+    <button id="logout" hidden data-i18n="signOut">Odhlásit se</button>
     <p id="status" role="status"></p>
-    <a id="openPost" hidden>Otevřít příspěvek na webu ↗</a>
+    <a id="openPost" hidden data-i18n="openPost">Otevřít příspěvek na webu ↗</a>
     <div id="results"></div>
   </main>
   <section id="postDetail" aria-labelledby="detailTitle" hidden>
-    <button id="detailBack">← Zpět na příspěvky</button>
+    <button id="detailBack" data-i18n="backPosts">← Zpět na příspěvky</button>
     <div class="detailColumns">
       <img id="detailImage" alt="" hidden>
       <article>
         <p id="detailMeta"></p>
         <h1 id="detailTitle"></h1>
-        <div class="row"><button id="detailPlay">Přehrát</button><button id="detailOther" hidden></button><button id="detailStart" hidden>Přehrát od začátku</button><button id="detailSubscribe" hidden>Předplatné</button><a id="detailWeb" hidden>Otevřít příspěvek na webu ↗</a></div>
+        <div class="row"><button id="detailPlay" data-i18n="play">Přehrát</button><button id="detailOther" hidden></button><button id="detailStart" hidden data-i18n="playFromStart">Přehrát od začátku</button><button id="detailSubscribe" hidden data-i18n="subscription">Předplatné</button><a id="detailWeb" hidden data-i18n="openPost">Otevřít příspěvek na webu ↗</a></div>
         <p id="detailStatus" role="status"></p>
-        <div id="detailDescription" role="region" aria-label="Popis příspěvku" tabindex="-1"></div>
-        <button id="detailExpand" aria-controls="detailDescription" aria-expanded="false" hidden>Celý popis</button>
+        <div id="detailDescription" role="region" aria-label="Popis příspěvku" data-i18n-aria="description" tabindex="-1"></div>
+        <button id="detailExpand" aria-controls="detailDescription" aria-expanded="false" hidden data-i18n="expand">Celý popis</button>
       </article>
     </div>
   </section>
   <section id="subscription" role="dialog" aria-modal="true" aria-labelledby="subTitle" hidden>
     <div class="subPanel">
-      <canvas id="qrCode" role="img" aria-label="QR kód profilu"></canvas>
+      <canvas id="qrCode" role="img" aria-label="QR kód profilu" data-i18n-aria="qrLabel"></canvas>
       <div>
         <h2 id="subTitle"></h2>
-        <p>Načti QR kód telefonem. Na profilu Herohero zvol Předplatit a použij stejný účet jako v televizi.</p>
+        <p data-i18n="subscribeHelp">Načti QR kód telefonem. Na profilu Herohero zvol Předplatit a použij stejný účet jako v televizi.</p>
         <p id="profileAddress"></p>
         <div class="subActions">
-          <button id="done">Hotovo · obnovit odběry</button>
-          <a id="openProfile">Otevřít profil v TV ↗</a>
-          <button id="closeSubscription">Zpět</button>
+          <button id="done" data-i18n="refreshSubscriptions">Hotovo · obnovit odběry</button>
+          <a id="openProfile" data-i18n="openProfile">Otevřít profil v TV ↗</a>
+          <button id="closeSubscription" data-i18n="back">Zpět</button>
         </div>
         <p id="subStatus" role="status"></p>
       </div>
     </div>
   </section>
-  <section id="player" aria-label="Přehrávač" hidden>
+  <section id="player" aria-label="Přehrávač" data-i18n-aria="player" hidden>
     <object id="samsungPlayer" type="application/avplayer" hidden></object>
     <video id="video" playsinline hidden></video>
     <div id="controls">
       <h2 id="nowPlaying"></h2>
       <p id="playerMessage" role="status"></p>
       <div class="playbackMeta"><span id="position">0:00:00</span><span id="qualityInfo"></span></div>
-      <button id="timeline" type="button" role="slider" aria-label="Časová osa" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" disabled>
+      <button id="timeline" type="button" role="slider" aria-label="Časová osa" data-i18n-aria="timeline" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" disabled>
         <span class="timeTrack"><span id="timeFill"></span><span id="timeThumb"></span></span>
       </button>
       <p id="seekPreview" hidden></p>
-      <div class="row"><button id="closePlayer">← Zpět</button><button id="rewind">−10 s</button><button id="toggle">Pozastavit</button><button id="forward">+10 s</button><button id="qualityChoice" hidden>Kvalita</button><a id="playerWeb" hidden>Přehrát na webu ↗</a></div>
+      <div class="row"><button id="closePlayer" data-i18n="backArrow">← Zpět</button><button id="rewind" data-i18n-aria="rewind">−10 s</button><button id="toggle" data-i18n="pause">Pozastavit</button><button id="forward" data-i18n-aria="forward">+10 s</button><button id="qualityChoice" hidden data-i18n="quality">Kvalita</button><a id="playerWeb" hidden data-i18n="webPlay">Přehrát na webu ↗</a></div>
     </div>
   </section>
 </body>

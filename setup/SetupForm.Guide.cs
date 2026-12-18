@@ -61,7 +61,7 @@ internal sealed partial class SetupForm
             preview.Image = next;
             preview.AccessibleName = visual.Description;
             caption.Text = visual.Caption;
-            cycle.Text = $"Další obrázek ({active + 1}/{visuals.Length})";
+            cycle.Text = UiLanguage.Text($"Další obrázek ({active + 1}/{visuals.Length})", $"Next image ({active + 1}/{visuals.Length})");
         }
         void Zoom() => ShowIllustration(step.Title, visuals[active], preview.Image!);
         SwitchImage();
@@ -69,7 +69,7 @@ internal sealed partial class SetupForm
         media.Controls.Add(caption);
         if (visuals.Length > 1)
             media.Controls.Add(cycle);
-        media.Controls.Add(GuideLink("Zvětšit obrázek", Zoom));
+        media.Controls.Add(GuideLink(UiLanguage.Text("Zvětšit obrázek", "Enlarge image"), Zoom));
         table.Controls.Add(media, 0, 5);
         void FitLabels()
         {
@@ -99,7 +99,7 @@ internal sealed partial class SetupForm
         card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        card.Controls.Add(TextLabel("IP tohoto počítače → Host PC IP na TV", 11, Accent, FontStyle.Bold), 0, 0);
+        card.Controls.Add(TextLabel(UiLanguage.Text("IP tohoto počítače → Host PC IP na TV", "This computer’s IP → Host PC IP on the TV"), 11, Accent, FontStyle.Bold), 0, 0);
         var row = new FlowLayoutPanel
         {
             AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 0, 2)
@@ -107,10 +107,10 @@ internal sealed partial class SetupForm
         var addresses = new ComboBox
         {
             DropDownStyle = ComboBoxStyle.DropDownList, BackColor = Back, ForeColor = Ink, Width = 350,
-            Font = new Font("Segoe UI", 12, FontStyle.Bold), AccessibleName = "IP adresa tohoto počítače",
+            Font = new Font("Segoe UI", 12, FontStyle.Bold), AccessibleName = UiLanguage.Text("IP adresa tohoto počítače", "This computer’s IP address"),
             Margin = new Padding(0, 3, 8, 0)
         };
-        var copy = MakeButton("Kopírovat IP");
+        var copy = MakeButton(UiLanguage.Text("Kopírovat IP", "Copy IP"));
         copy.Margin = Padding.Empty;
         addresses.SelectedIndexChanged += (_, _) =>
         {
@@ -121,10 +121,10 @@ internal sealed partial class SetupForm
         copy.Click += (_, _) =>
         {
             if (addresses.SelectedItem is not NicAddress chosen) return;
-            try { Clipboard.SetText(chosen.Address); SetStatus("IP adresa počítače je ve schránce."); }
+            try { Clipboard.SetText(chosen.Address); SetStatus(UiLanguage.Text("IP adresa počítače je ve schránce.", "The computer’s IP address was copied.")); }
             catch (System.Runtime.InteropServices.ExternalException)
             {
-                SetStatus("Schránka je zaneprázdněná. IP adresu můžete opsat ručně.", true);
+                SetStatus(UiLanguage.Text("Schránka je zaneprázdněná. IP adresu můžete opsat ručně.", "The clipboard is busy. Enter the IP address manually."), true);
             }
         };
         row.Controls.Add(addresses);
@@ -135,11 +135,11 @@ internal sealed partial class SetupForm
             AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill,
             Margin = Padding.Empty
         };
-        var manual = GuideLink("Jak zjistit IP ve Windows", ShowWindowsIpHelp);
+        var manual = GuideLink(UiLanguage.Text("Jak zjistit IP ve Windows", "Find the IP address in Windows"), ShowWindowsIpHelp);
         manual.Margin = new Padding(0, 0, 12, 0);
         help.Controls.Add(manual);
         var context = TextLabel("", 9, Muted, topGap: 1);
-        var refresh = GuideLink("Obnovit adresy", RefreshAddresses);
+        var refresh = GuideLink(UiLanguage.Text("Obnovit adresy", "Refresh addresses"), RefreshAddresses);
         refresh.Margin = new Padding(0, 0, 12, 0);
         help.Controls.Add(refresh);
         help.Controls.Add(context);
@@ -153,20 +153,20 @@ internal sealed partial class SetupForm
             try
             {
                 source = IsDemo
-                    ? [new("192.0.2.10", "Ukázková Wi-Fi"), new("192.0.2.11", "Ukázkový Ethernet")]
+                    ? [new("192.0.2.10", UiLanguage.Text("Ukázková Wi-Fi", "Demo Wi-Fi")), new("192.0.2.11", UiLanguage.Text("Ukázkový Ethernet", "Demo Ethernet"))]
                     : LocalAddresses();
             }
             catch (System.Net.NetworkInformation.NetworkInformationException) { source = []; }
             int saved = Array.FindIndex(source, item => item.Address == selectedHostIp);
             addresses.BeginUpdate();
             addresses.Items.Clear();
-            addresses.Items.Add(source.Length == 0 ? "IP adresa nebyla nalezena" : "Vyberte IP adresu počítače…");
+            addresses.Items.Add(source.Length == 0 ? UiLanguage.Text("IP adresa nebyla nalezena", "No IP address found") : UiLanguage.Text("Vyberte IP adresu počítače…", "Select the computer’s IP address…"));
             addresses.Items.AddRange(source);
             addresses.SelectedIndex = saved >= 0 ? saved + 1 : source.Length == 1 && source[0].LikelyLan ? 1 : 0;
             addresses.EndUpdate();
             addresses.Enabled = source.Length > 0;
             copy.Enabled = addresses.SelectedItem is NicAddress;
-            context.Text = source.Length == 0 ? "Připojte počítač k síti, kde je i TV." : "Zvolte stejnou domácí síť jako u TV.";
+            context.Text = source.Length == 0 ? UiLanguage.Text("Připojte počítač k síti, kde je i TV.", "Connect the computer to the same network as the TV.") : UiLanguage.Text("Zvolte stejnou domácí síť jako u TV.", "Choose the network your TV is connected to.");
         }
     }
 
@@ -206,15 +206,15 @@ internal sealed partial class SetupForm
     {
         using var dialog = new Form
         {
-            Text = "IP adresa počítače ve Windows 10 a 11", StartPosition = FormStartPosition.CenterParent,
+            Text = UiLanguage.Text("IP adresa počítače ve Windows 10 a 11", "Computer IP address in Windows 10 and 11"), StartPosition = FormStartPosition.CenterParent,
             ClientSize = new Size(650, 396), AutoScaleMode = AutoScaleMode.Dpi, Font = Font,
             BackColor = Back, ForeColor = Ink, ShowInTaskbar = false, MinimizeBox = false, Icon = Icon
         };
         var field = new RichTextBox
         {
             Dock = DockStyle.Fill, BorderStyle = BorderStyle.None, BackColor = Surface, ForeColor = Ink,
-            Font = Font, ReadOnly = true, AccessibleName = "Postup zjištění IP adresy počítače ve Windows",
-            Text = """
+            Font = Font, ReadOnly = true, AccessibleName = UiLanguage.Text("Postup zjištění IP adresy počítače ve Windows", "Steps to find this computer’s IP address in Windows"),
+            Text = UiLanguage.Text("""
                 1. Stiskněte Win + I (klávesa s logem Windows a I).
                     Otevřou se Nastavení. Vyberte Síť a internet.
 
@@ -226,9 +226,17 @@ internal sealed partial class SetupForm
                     Adresu opište do pole Host PC IP na televizoru a potvrďte OK.
 
                 Použijte připojení ke stejné domácí síti jako televizor. Pokud je mezi připojeními VPN, hledejte adresu u domácí Wi-Fi nebo Ethernetu.
-                """
+                """, """
+                1. Press Win + I to open Settings and select Network & Internet.
+
+                2. Open Wi-Fi and choose the connected network, or choose Ethernet for a wired connection. In Windows 10, you can also open Properties for the active network.
+
+                3. Find IPv4 address. Enter it in Host PC IP on the TV and select OK.
+
+                Use the home Wi-Fi or Ethernet network that your TV is on. If a VPN is listed, use the address of the physical network adapter.
+                """)
         };
-        var footer = DialogFooter(dialog, "", GuideLink("Návod Microsoftu", () => OpenOfficialPage(GuideSteps.WindowsGuide)));
+        var footer = DialogFooter(dialog, "", GuideLink(UiLanguage.Text("Návod Microsoftu", "Microsoft guide"), () => OpenOfficialPage(GuideSteps.WindowsGuide)));
         dialog.Controls.Add(field);
         dialog.Controls.Add(footer);
         dialog.ShowDialog(this);
@@ -236,8 +244,8 @@ internal sealed partial class SetupForm
 
     private void ShowGuideSources()
     {
-        using var reader = new StreamReader(Package.Resource("guide.sources.md"));
-        ShowText("Zdroje obrazového návodu", reader.ReadToEnd(), linkUrls: true);
+        using var reader = new StreamReader(Package.Resource(UiLanguage.Text("guide.sources.cs.md", "guide.sources.md")));
+        ShowText(UiLanguage.Text("Zdroje obrazového návodu", "Illustrated guide sources"), reader.ReadToEnd(), linkUrls: true);
     }
 
     private static Panel DialogFooter(Form dialog, string label, LinkLabel? link = null)
@@ -254,7 +262,7 @@ internal sealed partial class SetupForm
             link.Location = new Point(12, 17);
             footer.Controls.Add(link);
         }
-        var done = MakeButton("Zavřít");
+        var done = MakeButton(UiLanguage.Text("Zavřít", "Close"));
         done.DialogResult = DialogResult.OK;
         done.Dock = DockStyle.Right;
         dialog.AcceptButton = done;
@@ -270,7 +278,7 @@ internal sealed partial class SetupForm
         try { Process.Start(new ProcessStartInfo(address.AbsoluteUri) { UseShellExecute = true })?.Dispose(); }
         catch (Win32Exception)
         {
-            MessageBox.Show(this, url, "Odkaz otevřete v prohlížeči", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, url, UiLanguage.Text("Odkaz otevřete v prohlížeči", "Open this link in your browser"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }

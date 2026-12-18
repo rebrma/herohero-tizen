@@ -35,16 +35,17 @@ internal static class Installer
     {
         var start = new ProcessStartInfo
         {
-            FileName = Environment.ProcessPath ?? throw new InvalidOperationException("Cesta k EXE chybí."),
+            FileName = Environment.ProcessPath ?? throw new InvalidOperationException(UiLanguage.Text("Cesta k EXE chybí.", "Cannot locate the installer executable.")),
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             CreateNoWindow = true
         };
+        start.Environment["HEROHERO_UI_LANG"] = UiLanguage.Code;
         foreach (var arg in new[] { "--worker", profile, operation, ip.ToString() })
             start.ArgumentList.Add(arg);
 
-        using var worker = Process.Start(start) ?? throw new InvalidOperationException("Instalační služba se nespustila.");
+        using var worker = Process.Start(start) ?? throw new InvalidOperationException(UiLanguage.Text("Instalační služba se nespustila.", "The installation process could not start."));
         var errors = worker.StandardError.ReadToEndAsync();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         deadline.CancelAfter(timeout);
@@ -55,7 +56,7 @@ internal static class Installer
             while (await worker.StandardOutput.ReadLineAsync(deadline.Token).ConfigureAwait(false) is { } line)
             {
                 var report = JsonSerializer.Deserialize<Report>(line)
-                    ?? throw new InvalidDataException("Instalační služba vrátila neplatný výsledek.");
+                    ?? throw new InvalidDataException(UiLanguage.Text("Instalační služba vrátila neplatný výsledek.", "The installation process returned an invalid result."));
                 if (report.Kind == "installing")
                     installRequested = true;
                 if (report.Kind is "ok" or "error")
@@ -65,14 +66,14 @@ internal static class Installer
             }
             await worker.WaitForExitAsync(deadline.Token).ConfigureAwait(false);
             if (worker.ExitCode != 0 || final is null)
-                final = new Report("error", "Instalační služba se neočekávaně ukončila.", Limit(await errors));
+                final = new Report("error", UiLanguage.Text("Instalační služba se neočekávaně ukončila.", "The installation process stopped unexpectedly."), Limit(await errors));
             return new Result(final, installRequested);
         }
         catch (OperationCanceledException)
         {
             bool cancelled = cancellation.IsCancellationRequested;
             return new Result(new Report(cancelled ? "cancelled" : "timeout",
-                cancelled ? "Přerušeno." : "Televizor neodpověděl v časovém limitu."), installRequested);
+                cancelled ? UiLanguage.Text("Přerušeno.", "Cancelled.") : UiLanguage.Text("Televizor neodpověděl v časovém limitu.", "The TV did not respond in time.")), installRequested);
         }
         finally
         {
@@ -94,7 +95,7 @@ internal static class Installer
             return;
         }
         if (operation is not ("connect" or "install" or "launch"))
-            throw new ArgumentException("Neznámá instalační operace.");
+            throw new ArgumentException(UiLanguage.Text("Neznámá instalační operace.", "Unknown installation operation."));
 
         using var package = operation == "install" ? Package.ReadVerified() : null;
         var keyDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -102,7 +103,7 @@ internal static class Installer
         Directory.CreateDirectory(keyDirectory);
         SdbTcpDevice.KeyDirectory = keyDirectory;
         await using var tv = new SdbTcpDevice(ip);
-        send(new Report("status", "Navazuji spojení s televizorem…"));
+        send(new Report("status", UiLanguage.Text("Navazuji spojení s televizorem…", "Connecting to the TV…")));
         try
         {
             using var guard = await LockKeyDirectoryAsync(keyDirectory);
@@ -110,7 +111,7 @@ internal static class Installer
         }
         catch (Exception error) when (error is IOException or SocketException or TimeoutException or OperationCanceledException)
         {
-            send(new Report("error", "Zkontrolujte IP adresu TV, Developer mode a připojení ke stejné síti. Pokud je stejná TV připojená v Tizen Studio nebo v jiném instalátoru, odpojte ji tam a zkuste Připojit TV znovu.",
+            send(new Report("error", UiLanguage.Text("Zkontrolujte IP adresu TV, Developer mode a připojení ke stejné síti. Pokud je stejná TV připojená v Tizen Studio nebo v jiném instalátoru, odpojte ji tam a zkuste Připojit TV znovu.", "Check the TV IP address, Developer Mode and that both devices are on the same network. If another installer or Tizen Studio is connected to this TV, disconnect it there and try Connect again."),
                 Limit(error.Message)));
             return;
         }
@@ -125,46 +126,46 @@ internal static class Installer
         var caps = await tv.CapabilityAsync();
         if (caps.Count == 0)
         {
-            send(new Report("error", "Zařízení neposkytlo informace o platformě Tizen. Zkontrolujte IP adresu TV."));
+            send(new Report("error", UiLanguage.Text("Zařízení neposkytlo informace o platformě Tizen. Zkontrolujte IP adresu TV.", "The device did not report its Tizen platform. Check the TV IP address.")));
             return;
         }
         var platform = caps.GetValueOrDefault("platform_version", "").Trim();
         if (Version.TryParse(platform, out var version) && version < OldestSupported)
         {
-            send(new Report("error", "Tento televizor má starší Tizen. Herohero TV vyžaduje Tizen 6.5 nebo novější.",
+            send(new Report("error", UiLanguage.Text("Tento televizor má starší Tizen. Herohero TV vyžaduje Tizen 6.5 nebo novější.", "Herohero TV requires Tizen 6.5 or later. This TV reported an earlier version."),
                 $"Tizen {version}"));
             return;
         }
         if (operation == "connect")
         {
-            send(new Report("ok", "Televizor je připravený.", Version.TryParse(platform, out _) ? $"Tizen {platform}" : ""));
+            send(new Report("ok", UiLanguage.Text("Televizor je připravený.", "The TV is ready."), Version.TryParse(platform, out _) ? $"Tizen {platform}" : ""));
             return;
         }
 
         var staging = caps.GetValueOrDefault("sdk_toolpath", DefaultStaging).Trim().TrimEnd('/');
         if (staging is not (DefaultStaging or LegacyStaging))
         {
-            send(new Report("error", "Televizor uvedl nepodporovanou instalační složku.", Limit(staging)));
+            send(new Report("error", UiLanguage.Text("Televizor uvedl nepodporovanou instalační složku.", "The TV reported an unsupported installation directory."), Limit(staging)));
             return;
         }
         var remote = staging + "/" + Package.FileName;
-        send(new Report("transfer", "Přenáším aplikaci do televizoru…"));
+        send(new Report("transfer", UiLanguage.Text("Přenáším aplikaci do televizoru…", "Transferring the application to the TV…")));
         int lastPercent = -1;
         await tv.PushAsync(package!, remote, new InlineProgress<double>(value =>
         {
             var percent = Math.Clamp((int)value, 0, 100);
             if (percent <= lastPercent) return;
             lastPercent = percent;
-            send(new Report("transfer", "Přenáším aplikaci do televizoru…", Percent: percent));
+            send(new Report("transfer", UiLanguage.Text("Přenáším aplikaci do televizoru…", "Transferring the application to the TV…"), Percent: percent));
         }));
 
-        send(new Report("installing", "Televizor instaluje aplikaci…"));
+        send(new Report("installing", UiLanguage.Text("Televizor instaluje aplikaci…", "The TV is installing the application…")));
         var installReply = new List<string>();
         await foreach (var line in tv.ShellCommandLinesAsync($"0 vd_appinstall {Package.AppId} {remote}"))
         {
             if (string.IsNullOrWhiteSpace(line)) continue;
             if (installReply.Count >= 1024)
-                throw new IOException("Televizor vrátil příliš dlouhou odpověď.");
+                throw new IOException(UiLanguage.Text("Televizor vrátil příliš dlouhou odpověď.", "The response from the TV was too long."));
             installReply.Add(Limit(line));
         }
         send(InstallReply(string.Join('\n', installReply)));
@@ -183,26 +184,26 @@ internal static class Installer
     internal static Report InstallReply(string output)
     {
         if (Has(output, "download failed[116]"))
-            return new Report("error", "Televizor nemá dost volného místa. Uvolněte místo a zkuste to znovu.", Limit(output));
+            return new Report("error", UiLanguage.Text("Televizor nemá dost volného místa. Uvolněte místo a zkuste to znovu.", "The TV has insufficient storage. Free some space and try again."), Limit(output));
         if (Regex.IsMatch(output, @"install failed\[(?:118012|118,\s*-12)\]", RegexOptions.IgnoreCase))
-            return new Report("error", "Televizor odmítl podpis. Pro aktualizaci musí balíček podepsat stejný autor. U modelů vyžadujících certifikát Samsung použijte podpis s oprávněním pro svou TV.", Limit(output));
+            return new Report("error", UiLanguage.Text("Televizor odmítl podpis. Pro aktualizaci musí balíček podepsat stejný autor. U modelů vyžadujících certifikát Samsung použijte podpis s oprávněním pro svou TV.", "The TV rejected the signature. Updates require the same author signature. If this model requires a Samsung certificate, sign the package with a certificate for this TV."), Limit(output));
         if (Regex.IsMatch(output, @"install failed\[118,\s*-4\]", RegexOptions.IgnoreCase))
-            return new Report("error", "Televizor balíček odmítl kvůli verzi Tizen nebo pravidlům podpisu tohoto modelu.", Limit(output));
+            return new Report("error", UiLanguage.Text("Televizor balíček odmítl kvůli verzi Tizen nebo pravidlům podpisu tohoto modelu.", "The TV rejected the package because of its Tizen version or this model’s signing requirements."), Limit(output));
         if (Has(output, "install failed") || Has(output, "download failed") || Has(output, "val[fail]") ||
             Has(output, "not allowed") || Has(output, "transport connection") || Has(output, "connection reset") ||
             Regex.IsMatch(output, @"(?m)^\s*(?:error\b|closed\s*$|(?:install )?aborted\b)", RegexOptions.IgnoreCase))
-            return new Report("error", "Televizor instalaci odmítl. Podrobnosti obsahují jeho odpověď.", Limit(output));
+            return new Report("error", UiLanguage.Text("Televizor instalaci odmítl. Podrobnosti obsahují jeho odpověď.", "The TV rejected the installation. Open Details to see its response."), Limit(output));
         if (Regex.IsMatch(output, @"(?m)^\s*(?:app_id\[HhPrivTv01(?:\.Viewer)?\]\s+)?install completed\s*$", RegexOptions.IgnoreCase))
-            return new Report("ok", "Televizor potvrdil dokončení instalace.", Limit(output));
-        return new Report("error", "Televizor nepotvrdil dokončení. Zkontrolujte Herohero TV v nabídce Apps.", Limit(output));
+            return new Report("ok", UiLanguage.Text("Televizor potvrdil dokončení instalace.", "The TV confirmed that installation is complete."), Limit(output));
+        return new Report("error", UiLanguage.Text("Televizor nepotvrdil dokončení. Zkontrolujte Herohero TV v nabídce Apps.", "The TV did not confirm installation. Check for Herohero TV in Apps."), Limit(output));
     }
 
     internal static Report LaunchReply(string reply)
     {
         if (!Has(reply, "failed") && !Has(reply, "denied") && !Has(reply, "not permitted") &&
             Regex.IsMatch(reply, @"(?m)^\s*app_id\[HhPrivTv01(?:\.Viewer)?\]\s+launched\s*$", RegexOptions.IgnoreCase))
-            return new Report("ok", "Televizor spustil Herohero TV.", Limit(reply));
-        return new Report("error", "Televizor spuštění nepotvrdil. Otevřete Herohero TV v nabídce Apps.", Limit(reply));
+            return new Report("ok", UiLanguage.Text("Televizor spustil Herohero TV.", "The TV launched Herohero TV."), Limit(reply));
+        return new Report("error", UiLanguage.Text("Televizor spuštění nepotvrdil. Otevřete Herohero TV v nabídce Apps.", "The TV did not confirm launch. Open Herohero TV from Apps."), Limit(reply));
     }
 
     private static bool Has(string text, string part) => text.Contains(part, StringComparison.OrdinalIgnoreCase);
@@ -218,23 +219,23 @@ internal static class Installer
     {
         if (profile == "demo-timeout" && operation == "connect")
         {
-            send(new Report("status", "Simuluji televizor, který neodpovídá…"));
+            send(new Report("status", UiLanguage.Text("Simuluji televizor, který neodpovídá…", "Simulating an unresponsive TV…")));
             await Task.Delay(Timeout.InfiniteTimeSpan);
         }
         switch (operation)
         {
             case "connect":
                 await Task.Delay(650);
-                send(new Report("ok", "Simulované spojení je připravené.", "Tizen 6.5"));
+                send(new Report("ok", UiLanguage.Text("Simulované spojení je připravené.", "The simulated connection is ready."), "Tizen 6.5"));
                 break;
             case "install":
                 using (Package.ReadVerified()) { }
                 for (int percent = 0; percent <= 100; percent += 10)
                 {
-                    send(new Report("transfer", "Simuluji přenos balíčku…", Percent: percent));
+                    send(new Report("transfer", UiLanguage.Text("Simuluji přenos balíčku…", "Simulating package transfer…"), Percent: percent));
                     await Task.Delay(135);
                 }
-                send(new Report("installing", "Simuluji instalaci na televizoru…"));
+                send(new Report("installing", UiLanguage.Text("Simuluji instalaci na televizoru…", "Simulating installation on the TV…")));
                 await Task.Delay(profile == "demo-cancel-install" ? TimeSpan.FromMinutes(5) : TimeSpan.FromSeconds(1));
                 send(InstallReply(profile == "demo-install-error"
                     ? $"app_id[{Package.AppId}] install failed[118, -12]\ncmd_ret:0"
@@ -245,7 +246,7 @@ internal static class Installer
                 send(LaunchReply($"app_id[{Package.AppId}] launched"));
                 break;
             default:
-                throw new ArgumentException("Neznámá operace simulace.");
+                throw new ArgumentException(UiLanguage.Text("Neznámá operace simulace.", "Unknown simulation operation."));
         }
     }
 

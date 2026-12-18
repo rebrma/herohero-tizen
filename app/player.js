@@ -1,6 +1,7 @@
 /* Playback uses the URL returned for the selected post in this session. */
 window.TVPlayer = (function () {
   'use strict';
+  var t = TVI18n.t;
   function el(id) { return document.getElementById(id); }
   var panel = el('player'), video = el('video'), surface = el('samsungPlayer');
   var controls = el('controls'), toggle = el('toggle'), message = el('playerMessage');
@@ -45,7 +46,8 @@ window.TVPlayer = (function () {
   qualityList.id = 'qualityMenu';
   qualityList.hidden = true;
   qualityList.setAttribute('role','group');
-  qualityList.setAttribute('aria-label','Rozlišení videa');
+  qualityList.dataset.i18nAria = 'resolution';
+  qualityList.setAttribute('aria-label',t('resolution'));
   controls.appendChild(qualityList);
 
   function hideQuality(restoreFocus) {
@@ -65,13 +67,13 @@ window.TVPlayer = (function () {
     options.forEach(function (height) {
       var button = document.createElement('button');
       button.type = 'button';
-      button.textContent = height === null ? 'Nejvyšší (' + heights[0] + 'p)' : height + 'p';
+      button.textContent = height === null ? t('highestAvailable', {height:heights[0]}) : height + 'p';
       button.setAttribute('aria-pressed',String(height === chosenHeight));
       if (height === chosenHeight) selected = button;
       button.onclick = function () {
         stream.choose(height);
         chosenHeight = height;
-        el('qualityChoice').textContent = 'Kvalita · ' + (height ? height + 'p' : 'Nejvyšší');
+        el('qualityChoice').textContent = t('selectedQuality', {quality:height ? height + 'p' : t('highest')});
         hideQuality(true);
       };
       qualityList.appendChild(button);
@@ -121,7 +123,7 @@ window.TVPlayer = (function () {
   }
   function state(isPlaying) {
     playing = isPlaying;
-    toggle.textContent = isPlaying ? 'Pozastavit' : 'Přehrát';
+    toggle.textContent = isPlaying ? t('pause') : t('play');
     show();
   }
   function reset() {
@@ -137,7 +139,7 @@ window.TVPlayer = (function () {
     qualityList.hidden = true;
     el('qualityChoice').hidden = true;
     el('qualityChoice').setAttribute('aria-expanded','false');
-    el('qualityChoice').textContent = 'Kvalita · Nejvyšší';
+    el('qualityChoice').textContent = t('selectedQuality', {quality:t('highest')});
     if (old === 'av') {
       try { av.stop(); } catch (_) {}
       try { av.close(); } catch (_) {}
@@ -170,7 +172,7 @@ window.TVPlayer = (function () {
   function error() {
     state(false);
     el('playerWeb').hidden = !el('playerWeb').hasAttribute('href');
-    message.textContent = 'Tento záznam se nepodařilo přehrát. Zkus ho otevřít na webu Herohero.';
+    message.textContent = t('mediaError');
   }
   function open(media, title, source, webUrl, settings) {
     if (!panel.hidden) close();
@@ -192,7 +194,7 @@ window.TVPlayer = (function () {
     if (webUrl) webLink.href = webUrl;
     el('nowPlaying').textContent = title;
     audioOnly = media.type === 'audio';
-    message.textContent = 'Načítám přehrávání…';
+    message.textContent = t('loadingMedia');
     el('position').textContent = '';
     state(false);
     toggle.focus();
@@ -225,7 +227,7 @@ window.TVPlayer = (function () {
         started = true;
         video.play().catch(function (e) {
           if (!current() || e.name === 'AbortError') return;
-          if (e.name === 'NotAllowedError') { message.textContent = 'Spusť pořad tlačítkem Přehrát.'; state(false); }
+          if (e.name === 'NotAllowedError') { message.textContent = t('pressPlay'); state(false); }
           else error();
         });
       }
@@ -235,7 +237,7 @@ window.TVPlayer = (function () {
         confirmed(target,video.currentTime);
         if (pendingSeek) {
           pendingSeek = null;
-          message.textContent = 'Uloženou pozici se nepodařilo načíst.';
+          message.textContent = t('positionError');
           if (resumeAt > 0) return;
         }
         prepareHtml();
@@ -335,7 +337,7 @@ window.TVPlayer = (function () {
     } catch (_) { rejected(); }
   }
   function seekTo(ms) {
-    function failed() { message.textContent = 'Posun u tohoto pořadu není dostupný.'; }
+    function failed() { message.textContent = t('seekError'); }
     try {
       if (engine === 'av' && ['PLAYING', 'PAUSED'].indexOf(av.getState()) !== -1) {
         avSeek(ms / 1000,failed);

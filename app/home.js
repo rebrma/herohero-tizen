@@ -2,6 +2,7 @@
    while refreshing its positions after the viewer has closed a detail. */
 window.createTVHome = function (openPost, bindImage, refreshImages) {
   'use strict';
+  var t = TVI18n.t;
   var home = document.getElementById('homeScreen');
   var nav = document.getElementById('homeNav');
   var popular = document.getElementById('featuredRow'), recent = document.getElementById('continueRow');
@@ -34,12 +35,12 @@ window.createTVHome = function (openPost, bindImage, refreshImages) {
       var progress = document.createElement('progress');
       progress.max = duration;
       progress.value = elapsed;
-      progress.setAttribute('aria-label','Přehráno');
+      progress.setAttribute('aria-label',t('played'));
       art.appendChild(progress);
     }
     var body = document.createElement('span');
     body.className = 'episodeInfo';
-    body.appendChild(text('strong',post.title || 'Příspěvek'));
+    body.appendChild(text('strong',post.title || t('post')));
     if (post.creator || post.subtitle) body.appendChild(text('small',post.creator || post.subtitle));
     button.appendChild(art);
     button.appendChild(body);
@@ -57,7 +58,7 @@ window.createTVHome = function (openPost, bindImage, refreshImages) {
     var history = row === recent, index = history ? 0 : 1, generation = ++requests[index];
     if (!keep) {
       row.textContent = '';
-      row.appendChild(text('p','Načítám…'));
+      row.appendChild(text('p',t('loading')));
       row.scrollLeft = 0;
     }
     var list, problem = false;
@@ -74,14 +75,14 @@ window.createTVHome = function (openPost, bindImage, refreshImages) {
     var offset = row.scrollLeft;
     row.textContent = '';
     if (problem) {
-      row.appendChild(text('p',history ? 'Historii přehrávání se nepodařilo načíst.' : 'Oblíbené epizody se nepodařilo načíst.'));
-      var retry = text('button','Zkusit znovu');
+      row.appendChild(text('p',history ? t('historyError') : t('popularError')));
+      var retry = text('button',t('retry'));
       retry.onclick = function () { load(row,true); };
       row.appendChild(retry);
     } else if (list.length) {
       list.forEach(function (item) { row.appendChild(card(item,history)); });
     } else {
-      row.appendChild(text('p', history ? 'Až začneš sledovat pořad, najdeš ho tady.' : 'Momentálně nejsou k dispozici žádné epizody.'));
+      row.appendChild(text('p', history ? t('noHistory') : t('noPopular')));
     }
     row.scrollLeft = offset;
     if (hadFocus) {

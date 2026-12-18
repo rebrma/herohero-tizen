@@ -19,11 +19,11 @@
     <PathMap>$(MSBuildProjectDirectory)=/src/installer,$(BaseIntermediateOutputPath)=/build</PathMap>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
-    <AssemblyName>HeroheroTV-1.6.2-Setup</AssemblyName>
+    <AssemblyName>HeroheroTV-1.7.0-Setup</AssemblyName>
     <RootNamespace>HeroheroTV.Setup</RootNamespace>
     <Product>Herohero TV pro Samsung TV</Product>
     <Description>Instalační průvodce pro Herohero TV</Description>
-    <Version>1.6.2</Version>
+    <Version>1.7.0</Version>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
@@ -34,6 +34,8 @@
     <EmbeddedResource Include="Assets\icon.png" LogicalName="logo.png" />
     <EmbeddedResource Include="THIRD-PARTY.txt" LogicalName="third-party.txt" />
     <EmbeddedResource Include="Assets\guide\*.png" LogicalName="guide.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../release-widget.sha256" LogicalName="release-widget.sha256" />
+    <EmbeddedResource Include="docs\GUIDE-SOURCES.cs.md" LogicalName="guide.sources.cs.md" WithCulture="false" />
     <EmbeddedResource Include="docs\GUIDE-SOURCES.md" LogicalName="guide.sources.md" />
     <EmbeddedResource Include="$(RuntimeNoticesDir)\THIRD-PARTY-NOTICES.TXT" LogicalName="dotnet-notices.txt" />
     <EmbeddedResource Include="$(RuntimeNoticesDir)\LICENSE.TXT" LogicalName="dotnet-license.txt" />
@@ -41,3 +43,4 @@
     <EmbeddedResource Include="$(XmlLibraryDir)\THIRD-PARTY-NOTICES.TXT" LogicalName="cryptography-notices.txt" />
   </ItemGroup>
 </Project>
+

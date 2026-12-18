@@ -1,6 +1,7 @@
 /* Operations used by the Herohero web client, with only the fields needed on TV. */
 (function () {
   'use strict';
+  var t = TVI18n.t;
   const endpoint = 'https://svc-prod.herohero.co/graphql/';
   const searchUsers = `query SearchUsers($query: String!, $first: Int!) {
     users: searchUsers(query: $query, first: $first) {
@@ -65,10 +66,10 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ operationName, query, variables })
     });
-    if (!response.ok) throw new Error('Herohero vrátilo chybu HTTP ' + response.status + '.');
+    if (!response.ok) throw new Error(t('apiHttp', {status:response.status}));
     const body = await response.json();
     if (body.errors && body.errors.length || !body.data) {
-      throw new Error('Herohero nemohlo dokončit požadavek.');
+      throw new Error(t('apiError'));
     }
     return body.data;
   }
@@ -96,7 +97,7 @@
     const slug = (node.user || {}).path || '';
     return {
       id: node.id, slug, creator: (node.user || {}).name || '', locked,
-      title: node.title || text.split('\n')[0].slice(0, 130) || (locked ? 'Zamčený příspěvek' : 'Příspěvek'),
+      title: node.title || text.split('\n')[0].slice(0, 130) || (locked ? t('lockedPost') : t('post')),
       subtitle: (node.user || {}).name || '', description: text,
       image, durationSeconds: times.durationSeconds, progressSeconds: locked ? null : times.progressSeconds,
       date: node.publishedAt || '',
@@ -114,7 +115,7 @@
   }
   async function featured() {
     const data = await run('FeaturedPosts', homeFeatured, {
-      first: 12, filter: {hasVideoAsset: true, localization: 'cs'}, sort: {by: 'VIEWS', order: 'DESC'}
+      first: 12, filter: {hasVideoAsset: true, localization: TVI18n.language}, sort: {by: 'VIEWS', order: 'DESC'}
     });
     return pageOfPosts(data.featuredPosts);
   }
@@ -187,14 +188,14 @@
   }`;
   async function feed(cursor) {
     const userId = window.HeroAuth.userId;
-    if (!userId) throw new Error('Pro načtení odběrů se přihlas.');
+    if (!userId) throw new Error(t('signInRequired'));
     const state = cursor || {subscriptions: null, following: null, seen: []};
     const seen = new Set(state.seen);
     const rows = [];
     let next = {};
     const sources = [
-      ['subscriptions', 'ListSubscription', subscriptions, {first: 20, orderBy: 'CREATOR_LAST_ACTIVITY'}, 'Odběr'],
-      ['following', 'ListFollowing', following, {first: 8}, 'Sleduješ']
+      ['subscriptions', 'ListSubscription', subscriptions, {first: 20, orderBy: 'CREATOR_LAST_ACTIVITY'}, t('subscribed')],
+      ['following', 'ListFollowing', following, {first: 8}, t('following')]
     ];
     const responses = await Promise.all(sources.map(async ([key, name, query, options]) => {
       if (state[key] === false) return null;

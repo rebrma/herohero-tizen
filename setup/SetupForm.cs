@@ -15,10 +15,12 @@ internal sealed partial class SetupForm : Form
     private static readonly Color Danger = Color.FromArgb(255, 171, 166);
 
     private readonly string mode;
+    private ComboBox languagePicker = null!;
+    private readonly TableLayoutPanel root;
     private readonly FlowLayoutPanel content = Stack();
     private readonly FlowLayoutPanel steps = new() { Dock = DockStyle.Fill, WrapContents = false, Margin = Padding.Empty };
     private readonly Panel pageHost = new() { Dock = DockStyle.Fill, Margin = Padding.Empty };
-    private readonly Button skipGuide = MakeButton("TV už mám připravenou");
+    private readonly Button skipGuide = MakeButton(UiLanguage.Text("TV už mám připravenou", "My TV is ready"));
     private readonly Label status = new()
     {
         AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Ink,
@@ -26,10 +28,10 @@ internal sealed partial class SetupForm : Form
     };
     private readonly ProgressBar progress = new() { Dock = DockStyle.Fill, Visible = false, Margin = new Padding(0, 4, 0, 0) };
     private readonly Button primary = MakeButton("", true);
-    private readonly Button back = MakeButton("Zpět");
-    private readonly Button cancel = MakeButton("Přerušit");
-    private readonly Button close = MakeButton("Zavřít");
-    private readonly Button details = MakeButton("Podrobnosti");
+    private readonly Button back = MakeButton(UiLanguage.Text("Zpět", "Back"));
+    private readonly Button cancel = MakeButton(UiLanguage.Text("Přerušit", "Cancel"));
+    private readonly Button close = MakeButton(UiLanguage.Text("Zavřít", "Close"));
+    private readonly Button details = MakeButton(UiLanguage.Text("Podrobnosti", "Details"));
     private readonly List<string> diagnostics = [];
     private TextBox? tvField;
     private LinkLabel? connectionGuide;
@@ -47,7 +49,7 @@ internal sealed partial class SetupForm : Form
     {
         this.mode = mode;
         typedTv = IsDemo ? "192.0.2.20" : "";
-        Text = IsDemo ? "Herohero TV pro Samsung TV • SIMULACE" : "Herohero TV pro Samsung TV";
+        Text = IsDemo ? UiLanguage.Text("Herohero TV pro Samsung TV • SIMULACE", "Herohero TV for Samsung TV • DEMO") : UiLanguage.Text("Herohero TV pro Samsung TV", "Herohero TV for Samsung TV");
         AutoScaleMode = AutoScaleMode.Dpi;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(990, 622);
@@ -57,7 +59,7 @@ internal sealed partial class SetupForm : Form
         ForeColor = Ink;
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
 
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
+        root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 202));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -70,9 +72,9 @@ internal sealed partial class SetupForm : Form
         skipGuide.Click += (_, _) => EnterConnection();
         cancel.Click += (_, _) => RequestCancel();
         close.Click += (_, _) => Close();
-        details.Click += (_, _) => ShowText("Podrobnosti operace", string.Join(Environment.NewLine + Environment.NewLine, diagnostics));
+        details.Click += (_, _) => ShowText(UiLanguage.Text("Podrobnosti operace", "Operation details"), string.Join(Environment.NewLine + Environment.NewLine, diagnostics));
         ShowPage(0);
-        Shown += (_, _) => primary.Focus();
+        Shown += (_, _) => languagePicker.Focus();
     }
 
     private Control BuildRail()
@@ -95,28 +97,75 @@ internal sealed partial class SetupForm : Form
         using var logo = Image.FromStream(asset);
         var logoBox = new PictureBox
         {
-            Image = new Bitmap(logo), Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, AccessibleName = "Logo Herohero TV"
+            Image = new Bitmap(logo), Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, AccessibleName = UiLanguage.Text("Logo Herohero TV", "Herohero TV logo")
         };
         logoBox.Disposed += (_, _) => logoBox.Image?.Dispose();
         rail.Controls.Add(logoBox, 0, 0);
         rail.Controls.Add(TextLabel("Herohero TV", 20, Ink, FontStyle.Bold, 205, 9), 0, 1);
-        rail.Controls.Add(TextLabel("pro Samsung TV", 12, Muted, maxWidth: 205), 0, 2);
-        rail.Controls.Add(TextLabel("Verze " + Package.Version, 10, Accent, FontStyle.Bold, 205, 11), 0, 3);
+        rail.Controls.Add(TextLabel(UiLanguage.Text("pro Samsung TV", "for Samsung TV"), 12, Muted, maxWidth: 205), 0, 2);
+        rail.Controls.Add(TextLabel(UiLanguage.Text("Verze ", "Version ") + Package.Version, 10, Accent, FontStyle.Bold, 205, 11), 0, 3);
+
+        var selector = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+        selector.Controls.Add(TextLabel("Language / Jazyk", 10, Muted, topGap: 12));
+        languagePicker = new ComboBox
+        {
+            Name = "languagePicker", AccessibleName = "Language / Jazyk", DropDownStyle = ComboBoxStyle.DropDownList,
+            Width = 149, TabIndex = 0, Margin = new Padding(0, 3, 0, 0)
+        };
+        languagePicker.Items.AddRange(["English", "Čeština"]);
+        languagePicker.SelectedIndex = UiLanguage.Code == "cs" ? 1 : 0;
+        languagePicker.SelectedIndexChanged += (_, _) => ChangeLanguage(languagePicker.SelectedIndex == 1 ? "cs" : "en");
+        selector.Controls.Add(languagePicker);
+        rail.Controls.Add(selector, 0, 4);
 
         if (IsDemo)
-            rail.Controls.Add(TextLabel("SIMULACE\nTV se nepoužívá", 12, Accent, FontStyle.Bold, 205, 9), 0, 5);
-        rail.Controls.Add(GuideLink("Zdroje návodu", ShowGuideSources, topGap: 9), 0, 6);
-        var notices = MakeButton("Licence");
+            rail.Controls.Add(TextLabel(UiLanguage.Text("SIMULACE\nTV se nepoužívá", "DEMO\nNo TV is connected"), 12, Accent, FontStyle.Bold, 205, 9), 0, 5);
+        rail.Controls.Add(GuideLink(UiLanguage.Text("Zdroje návodu", "Guide sources"), ShowGuideSources, topGap: 9), 0, 6);
+        var notices = MakeButton(UiLanguage.Text("Licence", "Licenses"));
         notices.Margin = new Padding(0, 10, 0, 0);
         notices.Click += (_, _) =>
         {
             var resources = new[] { "third-party.txt", "dotnet-license.txt", "desktop-runtime-license.txt",
                 "dotnet-notices.txt", "cryptography-notices.txt" };
-            ShowText("Licence a oznámení", string.Join("\n\n================================\n\n",
+            ShowText(UiLanguage.Text("Licence a oznámení", "Licenses and notices"), string.Join("\n\n================================\n\n",
                 resources.Select(name => { using var reader = new StreamReader(Package.Resource(name)); return reader.ReadToEnd(); })));
         };
         rail.Controls.Add(notices, 0, 7);
         return rail;
+    }
+
+    private void ChangeLanguage(string code)
+    {
+        if (running is not null || UiLanguage.Code == code) return;
+        UiLanguage.Set(code);
+        Text = IsDemo ? UiLanguage.Text("Herohero TV pro Samsung TV • SIMULACE", "Herohero TV for Samsung TV • DEMO") :
+            UiLanguage.Text("Herohero TV pro Samsung TV", "Herohero TV for Samsung TV");
+        skipGuide.Text = UiLanguage.Text("TV už mám připravenou", "My TV is ready");
+        back.Text = UiLanguage.Text("Zpět", "Back");
+        cancel.Text = UiLanguage.Text("Přerušit", "Cancel");
+        close.Text = UiLanguage.Text("Zavřít", "Close");
+        details.Text = UiLanguage.Text("Podrobnosti", "Details");
+        var rail = root.GetControlFromPosition(0, 0);
+        rail?.Dispose();
+        root.Controls.Add(BuildRail(), 0, 0);
+        diagnostics.Clear();
+        SetStatus("");
+        ShowPage(page);
+        languagePicker.Focus();
+    }
+
+    internal static bool TestLanguagePicker()
+    {
+        var original = UiLanguage.Code;
+        using var form = new SetupForm("demo");
+        try
+        {
+            form.languagePicker.SelectedIndex = original == "cs" ? 0 : 1;
+            return form.languagePicker.TabStop && form.primary.Text == GuideSteps.All[0].Continue &&
+                form.primary.Text == (original == "cs" ? "Apps is open" : "Mám otevřené Aplikace") &&
+                form.back.Text == (original == "cs" ? "Back" : "Zpět");
+        }
+        finally { UiLanguage.Set(original); }
     }
 
     private Control BuildMain()
@@ -180,8 +229,8 @@ internal sealed partial class SetupForm : Form
         guidePanel = null;
         content.Visible = page != 0;
         while (steps.Controls.Count > 0) steps.Controls[0].Dispose();
-        string[] names = [page == 0 ? $"Příprava TV  {guideStep + 1}/{GuideSteps.All.Length}" : "Příprava TV",
-            "Připojení", "Instalace", "Hotovo"];
+        string[] names = [page == 0 ? UiLanguage.Text($"Příprava TV  {guideStep + 1}/{GuideSteps.All.Length}", $"TV setup  {guideStep + 1}/{GuideSteps.All.Length}") : UiLanguage.Text("Příprava TV", "TV setup"),
+            UiLanguage.Text("Připojení", "Connect"), UiLanguage.Text("Instalace", "Install"), UiLanguage.Text("Hotovo", "Finish")];
         for (int i = 0; i < names.Length; i++)
         {
             var active = page == i;
@@ -218,21 +267,21 @@ internal sealed partial class SetupForm : Form
 
     private void Connection()
     {
-        Title("Připojte televizor");
-        Paragraph("Opište IP adresu z nabídky TV Síť → Stav sítě → Nastavení IP.");
-        content.Controls.Add(TextLabel("IP adresa televizoru", 11, Ink, FontStyle.Bold, topGap: 22));
+        Title(UiLanguage.Text("Připojte televizor", "Connect your TV"));
+        Paragraph(UiLanguage.Text("Opište IP adresu z nabídky TV Síť → Stav sítě → Nastavení IP.", "On the TV, open Network → Network Status → IP Settings and enter its IP address here."));
+        content.Controls.Add(TextLabel(UiLanguage.Text("IP adresa televizoru", "TV IP address"), 11, Ink, FontStyle.Bold, topGap: 22));
         tvField = new TextBox
         {
-            AccessibleName = "IP adresa televizoru", Text = typedTv,
+            AccessibleName = UiLanguage.Text("IP adresa televizoru", "TV IP address"), Text = typedTv,
             Width = 288, MaxLength = 32, Margin = new Padding(0, 5, 0, 0), BorderStyle = BorderStyle.FixedSingle,
-            PlaceholderText = "např. 192.168.1.20", BackColor = Surface, ForeColor = Ink, Font = new Font("Segoe UI", 13)
+            PlaceholderText = UiLanguage.Text("např. 192.168.1.20", "e.g. 192.168.1.20"), BackColor = Surface, ForeColor = Ink, Font = new Font("Segoe UI", 13)
         };
         tvField.TextChanged += (_, _) => { if (running is null) SetStatus(""); };
         content.Controls.Add(tvField);
-        Paragraph("Při připojování nechte TV zapnutou a ve stejné síti jako počítač. Pokud TV požádá o povolení připojení, potvrďte ho.", 19);
-        connectionGuide = GuideLink("Otevřít návod k přípravě televizoru", OpenGuide, topGap: 18);
+        Paragraph(UiLanguage.Text("Při připojování nechte TV zapnutou a ve stejné síti jako počítač. Pokud TV požádá o povolení připojení, potvrďte ho.", "Keep the TV on and connected to the same network as the computer. If the TV asks to allow the connection, accept it."), 19);
+        connectionGuide = GuideLink(UiLanguage.Text("Otevřít návod k přípravě televizoru", "Open the illustrated TV setup guide"), OpenGuide, topGap: 18);
         content.Controls.Add(connectionGuide);
-        primary.Text = "Připojit TV";
+        primary.Text = UiLanguage.Text("Připojit TV", "Connect TV");
         tvField.Select();
     }
 
@@ -249,28 +298,28 @@ internal sealed partial class SetupForm : Form
         picture.Click += (_, _) => Zoom();
         picture.Disposed += (_, _) => picture.Image?.Dispose();
         content.Controls.Add(picture);
-        content.Controls.Add(GuideLink("Zvětšit obrázek", Zoom));
+        content.Controls.Add(GuideLink(UiLanguage.Text("Zvětšit obrázek", "Enlarge image"), Zoom));
     }
 
     private void ReviewInstall()
     {
-        Title("Nainstalujte Herohero TV");
-        Paragraph($"Připojili jste se k TV {selectedTv}{(platform.Length > 0 ? " · " + platform : "")}.");
+        Title(UiLanguage.Text("Nainstalujte Herohero TV", "Install Herohero TV"));
+        Paragraph(UiLanguage.Text("Připojili jste se k TV ", "Connected to TV ") + selectedTv + (platform.Length > 0 ? " · " + platform : "") + ".");
         content.Controls.Add(TextLabel("Herohero TV " + Package.Version, 17, Accent, FontStyle.Bold, topGap: 24));
-        Paragraph("Průvodce před přenosem ověří balíček s podpisem autora a distributora. Pro aktualizaci stávající aplikace musí souhlasit podpis autora.", 10);
-        Paragraph("Po kliknutí na Instalovat ponechte televizor zapnutý, dokud instalace neskončí.", 13);
+        Paragraph(UiLanguage.Text("Průvodce před přenosem ověří balíček s podpisem autora a distributora. Pro aktualizaci stávající aplikace musí souhlasit podpis autora.", "Before transfer, the installer checks the package and its author and distributor signatures. An update requires the same author signature as the installed app."), 10);
+        Paragraph(UiLanguage.Text("Po kliknutí na Instalovat ponechte televizor zapnutý, dokud instalace neskončí.", "After selecting Install, keep the TV on until installation finishes."), 13);
         AddIllustration(GuideSteps.Install);
-        primary.Text = "Instalovat";
+        primary.Text = UiLanguage.Text("Instalovat", "Install");
     }
 
     private void Done()
     {
-        Title(IsDemo ? "Simulace instalace dokončena" : "Instalace Herohero TV je dokončena");
-        Paragraph(IsDemo ? "Tento výsledek patří k ukázce. Simulovaný televizor má verzi " + Package.Version + "."
-            : "Televizor potvrdil instalaci verze " + Package.Version + ".");
-        Paragraph("Zvolte Spustit na TV. Na horní liště Herohero TV otevřete Přihlásit se a v televizi zadejte e-mail a heslo svého účtu Herohero. Pak otevřete Moje odběry.", 14);
+        Title(IsDemo ? UiLanguage.Text("Simulace instalace dokončena", "Demo installation complete") : UiLanguage.Text("Instalace Herohero TV je dokončena", "Herohero TV is installed"));
+        Paragraph(IsDemo ? UiLanguage.Text("Tento výsledek patří k ukázce. Simulovaný televizor má verzi ", "The simulated TV completed installation of version ") + Package.Version + "."
+            : UiLanguage.Text("Televizor potvrdil instalaci verze ", "The TV confirmed installation of version ") + Package.Version + ".");
+        Paragraph(UiLanguage.Text("Zvolte Spustit na TV. Na horní liště Herohero TV otevřete Přihlásit se a v televizi zadejte e-mail a heslo svého účtu Herohero. Pak otevřete Moje odběry.", "Select Launch on TV. In Herohero TV, open Sign in and enter your Herohero email and password on the TV. Open My subscriptions to choose something to play."), 14);
         AddIllustration(GuideSteps.Login);
-        primary.Text = IsDemo ? "Simulovat spuštění" : "Spustit na TV";
+        primary.Text = IsDemo ? UiLanguage.Text("Simulovat spuštění", "Simulate launch") : UiLanguage.Text("Spustit na TV", "Launch on TV");
     }
 
     private async Task NextAsync()
@@ -294,7 +343,7 @@ internal sealed partial class SetupForm : Form
             selectedTv = Installer.ParseAddress(typedTv);
             if (selectedTv is null)
             {
-                SetStatus("Zadejte IP adresu televizoru ve formátu 192.168.1.20.", true);
+                SetStatus(UiLanguage.Text("Zadejte IP adresu televizoru ve formátu 192.168.1.20.", "Enter the TV IP address, for example 192.168.1.20."), true);
                 tvField.Focus();
                 return;
             }
@@ -320,7 +369,7 @@ internal sealed partial class SetupForm : Form
             if (transfer) progress.Value = report.Percent;
         });
         var sink = (IProgress<Report>)updates;
-        SetStatus(page == 1 ? "Připojuji televizor…" : page == 2 ? "Připravuji instalační balíček…" : "Spouštím Herohero TV…");
+        SetStatus(page == 1 ? UiLanguage.Text("Připojuji televizor…", "Connecting to the TV…") : page == 2 ? UiLanguage.Text("Připravuji instalační balíček…", "Preparing the installation package…") : UiLanguage.Text("Spouštím Herohero TV…", "Launching Herohero TV…"));
         progress.Style = ProgressBarStyle.Marquee;
         UpdateControls();
         cancel.Focus();
@@ -331,7 +380,7 @@ internal sealed partial class SetupForm : Form
         }
         catch (Exception error)
         {
-            result = new Result(new Report("error", "Instalační služba se neočekávaně ukončila.", Installer.Limit(error.Message)), false);
+            result = new Result(new Report("error", UiLanguage.Text("Instalační služba se neočekávaně ukončila.", "The installation process stopped unexpectedly."), Installer.Limit(error.Message)), false);
         }
         running = null;
 
@@ -347,16 +396,16 @@ internal sealed partial class SetupForm : Form
             {
                 ShowPage(3);
             }
-            SetStatus(IsDemo && page == 3 ? "Simulace proběhla úspěšně." : final.Message);
+            SetStatus(IsDemo && page == 3 ? UiLanguage.Text("Simulace proběhla úspěšně.", "The simulation finished successfully.") : final.Message);
         }
         else
         {
             bool interrupted = final.Kind is "cancelled" or "timeout";
             string message = final.Message;
             if (operation == "install" && (interrupted || (result.RequestedInstall && final.Detail.Length == 0)))
-                message += " Stav instalace ověřte v nabídce Apps na TV.";
+                message += UiLanguage.Text(" Stav instalace ověřte v nabídce Apps na TV.", " Check the installation status in Apps on your TV.");
             if (operation == "connect" && final.Kind != "cancelled")
-                connectionGuide!.Text = "Zkontrolovat přípravu TV podle obrázků";
+                connectionGuide!.Text = UiLanguage.Text("Zkontrolovat přípravu TV podle obrázků", "Review the illustrated TV setup guide");
             SetStatus(message, final.Kind != "cancelled");
         }
         if (final.Detail.Length > 0)
@@ -368,6 +417,7 @@ internal sealed partial class SetupForm : Form
     private void UpdateControls()
     {
         bool busy = running is not null;
+        languagePicker.Enabled = !busy;
         primary.Visible = true;
         primary.Enabled = !busy;
         back.Visible = !busy && (page is 1 or 2 || page == 0 && guideStep > 0);
@@ -393,7 +443,7 @@ internal sealed partial class SetupForm : Form
         if (running is null || running.IsCancellationRequested) return;
         running.Cancel();
         cancel.Enabled = false;
-        SetStatus("Přerušuji operaci…");
+        SetStatus(UiLanguage.Text("Přerušuji operaci…", "Cancelling the operation…"));
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
@@ -456,7 +506,7 @@ internal sealed partial class SetupForm : Form
         };
         if (linkUrls)
             field.LinkClicked += (_, link) => OpenOfficialPage(link.LinkText ?? "");
-        var done = MakeButton("Zavřít");
+        var done = MakeButton(UiLanguage.Text("Zavřít", "Close"));
         done.Dock = DockStyle.Bottom;
         done.DialogResult = DialogResult.OK;
         dialog.CancelButton = done;

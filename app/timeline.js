@@ -1,6 +1,7 @@
 /* Time values shared with AVPlay and HTMLMediaElement are in milliseconds. */
 window.createTVTimeline = function (onSeek, showControls) {
   'use strict';
+  var t = TVI18n.t;
   var slider = document.getElementById('timeline');
   var label = document.getElementById('position');
   var hint = document.getElementById('seekPreview');
@@ -15,11 +16,11 @@ window.createTVTimeline = function (onSeek, showControls) {
     var chosen = preview === null ? latest : preview;
     var pct = duration ? Math.min(100, 100 * chosen / duration) + '%' : '0%';
     fill.style.width = thumb.style.left = pct;
-    label.textContent = clock(latest) + (live ? ' · Živě' : duration ? ' / ' + clock(duration) : ' · Délka není k dispozici');
+    label.textContent = clock(latest) + (live ? ' · ' + t('live') : duration ? ' / ' + clock(duration) : ' · ' + t('unknownDuration'));
     slider.setAttribute('aria-valuenow', String(Math.floor(chosen / 1000)));
     slider.setAttribute('aria-valuetext', clock(chosen));
     hint.hidden = preview === null && (document.activeElement !== slider || slider.disabled);
-    if (!hint.hidden) hint.textContent = preview === null ? '◀ ▶ Vyber čas' : 'Přejít na ' + clock(preview) + '   ·   OK potvrdit   ·   Zpět zrušit';
+    if (!hint.hidden) hint.textContent = preview === null ? t('selectTime') : t('confirmSeek', {time:clock(preview)});
   }
   function cancel() {
     var editing = preview !== null;

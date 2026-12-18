@@ -1,6 +1,7 @@
 /* The Firebase API key identifies Herohero's public web client. */
 (function () {
   'use strict';
+  var t = TVI18n.t;
   const clientKey = 'AIzaSyAyRuph71fyUAixh43yQ92ThJ3Bpq1t81A';
   const service = 'https://svc-prod.herohero.co';
   const sessionKey = 'hh.session.v1';
@@ -31,11 +32,11 @@
       method:'POST', headers:{'Content-Type':'application/json','X-Device-Id':deviceId()},
       body:JSON.stringify({token:idToken})
     });
-    if (!result.accessToken || !result.userId) throw new Error('Herohero nepotvrdilo přihlášení.');
+    if (!result.accessToken || !result.userId) throw new Error(t('authRejected'));
     const viewer = await readQuery({query:'query ActiveSessionUser { viewer { id } }'}, result.accessToken);
     if (!viewer.data || !viewer.data.viewer || viewer.data.viewer.id !== result.userId)
-      throw new Error('Účet se nepodařilo ověřit.');
-    if (revision !== generation) throw new Error('Účet se mezitím změnil.');
+      throw new Error(t('accountUnverified'));
+    if (revision !== generation) throw new Error(t('accountChanged'));
     // Use exp only to schedule renewal. The service validates the actual session.
     let expiry = Date.now() + 300000;
     try {
@@ -87,13 +88,13 @@
       let job;
       const timer = setTimeout(() => {
         try { tizen.download.cancel(job); } catch (_) {}
-        reject(new Error('Vypršel čas pro spojení s Herohero.'));
+        reject(new Error(t('timeout')));
       }, 18000);
       function failed(err) { clearTimeout(timer); reject(err); }
       try {
         job = tizen.download.start(transfer,{
           onfailed: (id,error) => failed(error),
-          oncanceled: () => failed(new Error('Požadavek byl zrušen.')),
+          oncanceled: () => failed(new Error(t('canceled'))),
           oncompleted: () => {
             clearTimeout(timer);
             const path = root + '/' + name;
@@ -112,9 +113,9 @@
     });
   }
   async function request(url, options) {
-    if (url !== service + '/graphql/') throw new Error('Neplatný cíl požadavku.');
+    if (url !== service + '/graphql/') throw new Error(t('invalidTarget'));
     if (!bearer) return fetch(url,Object.assign({},options,{credentials:'omit',redirect:'error'}));
-    if (Date.now() >= expiresAt - 30000 && !(await restore())) throw new Error('Přihlas se znovu.');
+    if (Date.now() >= expiresAt - 30000 && !(await restore())) throw new Error(t('signInAgain'));
     const operation = JSON.parse(options.body);
     let payload = await readQuery(operation,bearer);
     const unauthorized = (payload.errors || []).some(e => e.extensions && e.extensions.code === 'UNAUTHORIZED');
