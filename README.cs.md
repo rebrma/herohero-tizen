@@ -4,6 +4,10 @@
 
 Neoficiální dvojjazyčná aplikace pro Samsung Smart TV s Tizenem 6.5 a novějším. Na televizi si vyhledáš tvůrce, otevřeš své odběry a pustíš si video nebo audio přímo dálkovým ovladačem. Na obrazovce **Domů** najdeš rozkoukané pořady i oblíbené epizody z Herohero.
 
+[![Dát projektu Herohero TV hvězdičku na GitHubu](docs/github-star.svg)](https://github.com/rebrma/herohero-tizen#top)
+
+Zpříjemnila ti aplikace sledování na TV? Potěší mě hvězdička. Nahoře v repozitáři klikni na **Star**.
+
 ## Stažení a návody
 
 Otevři **[nejnovější vydání](../../releases/latest)** a v části **Assets** stáhni balíček pro svůj počítač. Každý obsahuje televizní aplikaci. Instalátor spouštíš na počítači ve stejné síti jako TV.
@@ -74,5 +78,3 @@ Pro sestavení linuxové nebo macOS varianty slouží [projekt terminálového i
 ## Poděkování
 
 Přehrávač využívá **hls.js**, QR kódy generuje **qrcode-generator** a Windows průvodce se k TV připojuje pomocí **TizenSdb.Core**. Podmínky knihoven, licence runtime .NET a zdroje obrázků najdeš v přiložených souborech. [Licence TV knihoven](app/vendor/) · [Licence Windows součástí](setup/THIRD-PARTY.txt) · [Autoři návodových obrázků](setup/docs/GUIDE-SOURCES.cs.md)
-
-Pokud ti aplikace zpříjemní sledování, potěší mě hvězdička na GitHubu.

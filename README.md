@@ -4,6 +4,10 @@
 
 Watch the creators you subscribe to on Herohero with your Samsung TV remote. This unofficial app for **Tizen 6.5 or later** brings your subscriptions, unfinished episodes and video quality controls to the TV. The app and its installers are available in English and Czech.
 
+[![Star Herohero TV on GitHub](docs/github-star.svg)](https://github.com/rebrma/herohero-tizen#top)
+
+Enjoy watching on your TV? Give the project a star using **Star** at the top of the repository.
+
 ## Download
 
 Open the **[latest release](../../releases/latest)** and download the installer for the computer you will use to set up the TV. Each package includes the signed TV widget.
@@ -69,5 +73,3 @@ See the [portable CLI project](portable/README.md) for Linux and macOS builds. T
 ## Credits
 
 The TV player uses hls.js and qrcode-generator. The installers use TizenSdb.Core to communicate with the TV. [TV library licenses](app/vendor/) · [Installer notices](setup/THIRD-PARTY.txt) · [Guide image credits](setup/docs/GUIDE-SOURCES.md)
-
-If Herohero TV makes watching on your television easier, please consider giving the project a star.
