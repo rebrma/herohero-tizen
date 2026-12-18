@@ -4,7 +4,7 @@ This guide uses **Terminal** to install the included signed app on a Samsung TV 
 
 ## Choose a download
 
-Open **Apple menu → About This Mac**. In the release assets, download **HeroheroTV-1.7.0-osx-arm64.tar.gz** for an Apple M-series chip, or **HeroheroTV-1.7.0-osx-x64.tar.gz** for an Intel processor.
+Open **Apple menu → About This Mac**. In the release assets, download **HeroheroTV-1.7.1-osx-arm64.tar.gz** for an Apple M-series chip, or **HeroheroTV-1.7.1-osx-x64.tar.gz** for an Intel processor.
 
 ## Prepare the TV
 

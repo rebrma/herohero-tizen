@@ -10,9 +10,9 @@ Otevři **[nejnovější vydání](../../releases/latest)** a v části **Assets
 
 | Počítač | Balíček | Návod |
 |---|---|---|
-| Windows 10 nebo 11, x64 | `HeroheroTV-1.7.0-Setup.exe` | Obrázkový průvodce uvnitř EXE a postup níže |
-| Linux, x64 nebo ARM64 | `HeroheroTV-1.7.0-linux-*.tar.gz` | [Linux krok za krokem](docs/LINUX.cs.md) |
-| macOS, Apple Silicon nebo Intel | `HeroheroTV-1.7.0-osx-*.tar.gz` | [macOS krok za krokem](docs/MACOS.cs.md) |
+| Windows 10 nebo 11, x64 | `HeroheroTV-1.7.1-Setup.exe` | Obrázkový průvodce uvnitř EXE a postup níže |
+| Linux, x64 nebo ARM64 | `HeroheroTV-1.7.1-linux-*.tar.gz` | [Linux krok za krokem](docs/LINUX.cs.md) |
+| macOS, Apple Silicon nebo Intel | `HeroheroTV-1.7.1-osx-*.tar.gz` | [macOS krok za krokem](docs/MACOS.cs.md) |
 
 Stažené soubory ověříš porovnáním SHA-256 s přiloženými kontrolními součty. Příkazy najdeš v návodech pro jednotlivé systémy.
 
@@ -37,6 +37,7 @@ Stažené soubory ověříš porovnáním SHA-256 s přiloženými kontrolními 
 | --- | --- |
 | Najít epizodu | V **Hledat** zadej jméno tvůrce nebo název pořadu. Otevři profil, vyber příspěvek a v detailu zvol **Přehrát**. Veřejné profily můžeš procházet i před přihlášením. |
 | Navázat na sledování | Na **Domů → Pokračovat ve sledování** vyber epizodu. V detailu uvidíš čas pokračování. Když se místní pozice a pozice dostupná z webu liší, můžeš si vybrat. **Přehrát od začátku** spustí epizodu znovu. |
+| Procházet další oblíbené epizody | Na **Domů → Oblíbené epizody** stiskni na poslední kartě **šipku vpravo** pro další stránku. Z její první karty se vrátíš **šipkou vlevo**. Použít můžeš také tlačítka **Další epizody** a **Předchozí**. |
 | Přeskočit část pořadu | Na časové ose vyber okamžik šipkami **← →**. Jedno stisknutí posune náhled o deset sekund, podržení posouvá rychleji. **OK** potvrdí skok, **Zpět** výběr zruší. |
 | Změnit rozlišení | U podporovaného videa s více variantami otevři v přehrávači **Kvalita**. Výchozí volbou je **Nejvyšší**. Nabídka ukazuje rozlišení dostupná pro daný pořad. |
 | Předplatit si tvůrce | Na profilu nebo u zamčeného příspěvku vyber **Předplatné**. Načti QR kód telefonem a dokonči předplatné na oficiálním profilu Herohero pod stejným účtem. Po návratu obnov odběry. |
@@ -49,8 +50,8 @@ Aplikace si na TV pamatuje přihlášení pomocí obnovovacího tokenu. Heslo ne
 
 - **Průvodce TV nenajde.** Ověř v Apps, že po restartu vidíš **Develop Mode**. Zkontroluj obě IP adresy. Hostovská Wi-Fi nebo VPN může bránit přímému spojení mezi počítačem a TV. [Obrázkový návod k připojení](setup/docs/GUIDE-SOURCES.cs.md)
 - **Televizor spojení hned ukončí.** Pokud je stejná TV připojená v Tizen Studiu nebo jiném instalátoru přes SDB, nejprve ji tam odpoj. Potom v průvodci znovu zvol **Připojit TV**.
-- **TV odmítne podpis při instalaci či aktualizaci.** Veřejný `HeroheroTV-1.7.0-public.wgt` z vydání je totožný s widgetem uvnitř EXE a má vývojový podpis Tizen Public. Pokud jej tvůj model nepřijme, spusť ze zdrojů `Instalovat.cmd` a použij vlastní certifikát Samsung pro svůj televizor. Při aktualizaci vlastní dřívější sestavy zachováš přihlášení a místní historii použitím stejného podpisového profilu. [Apps2Samsung CLI](https://github.com/Apps2Samsung/Apps2Samsung/releases/tag/v3.3.1)
-- **Windows zobrazí neznámého vydavatele.** Windows EXE nemá podpis Authenticode. Jeho integritu ověříš příkazem `Get-FileHash .\HeroheroTV-1.7.0-Setup.exe -Algorithm SHA256` a porovnáním s `HeroheroTV-1.7.0-SHA256.txt` z vydání. Podpis widgetu kontroluje až televize.
+- **TV odmítne podpis při instalaci či aktualizaci.** Veřejný `HeroheroTV-1.7.1-public.wgt` z vydání je totožný s widgetem uvnitř EXE a má vývojový podpis Tizen Public. Pokud jej tvůj model nepřijme, spusť ze zdrojů `Instalovat.cmd` a použij vlastní certifikát Samsung pro svůj televizor. Při aktualizaci vlastní dřívější sestavy zachováš přihlášení a místní historii použitím stejného podpisového profilu. [Apps2Samsung CLI](https://github.com/Apps2Samsung/Apps2Samsung/releases/tag/v3.3.1)
+- **Windows zobrazí neznámého vydavatele.** Windows EXE nemá podpis Authenticode. Jeho integritu ověříš příkazem `Get-FileHash .\HeroheroTV-1.7.1-Setup.exe -Algorithm SHA256` a porovnáním s `HeroheroTV-1.7.1-SHA256.txt` z vydání. Podpis widgetu kontroluje až televize.
 
 ## Sestavení ze zdrojů
 
@@ -63,7 +64,7 @@ Televizní klient je v [app/](app/), soubory zahrnuté do WGT určuje [app-files
 Pro sestavení Windows průvodce použij .NET SDK podle [setup/global.json](setup/global.json). Stáhni veřejný WGT ze stejného vydání a ulož ho vedle složky se zdrojovým kódem. Poté z kořene projektu spusť následující příkaz.
 
 ```powershell
-.\setup\Build.ps1 -WidgetPath ..\HeroheroTV-1.7.0-public.wgt -OutputDirectory .\dist
+.\setup\Build.ps1 -WidgetPath ..\HeroheroTV-1.7.1-public.wgt -OutputDirectory .\dist
 ```
 
 Vlastní distribuční profil Tizen Public vytváří [Build-PublicWgt.ps1](setup-tools/Build-PublicWgt.ps1). Soukromý adresář profilu uchovej mimo repozitář a při dalších vydáních použij stejný profil.

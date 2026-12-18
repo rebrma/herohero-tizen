@@ -35,8 +35,8 @@
       nodes { ${postFields} }
     }
   }`;
-  const homeFeatured = `query FeaturedPosts($first: Int = 20, $filter: FeaturedPostsFilter, $sort: PostSort) {
-    featuredPosts(first: $first, filter: $filter, sort: $sort) { nodes { ${postFields} } }
+  const homeFeatured = `query FeaturedPosts($first: Int = 12, $after: String, $filter: FeaturedPostsFilter, $sort: PostSort) {
+    featuredPosts(first: $first, after: $after, filter: $filter, sort: $sort) { pageInfo { hasNextPage endCursor } nodes { ${postFields} } }
   }`;
   const postSummary = `query GetPostDetailPageQuery($id: ID!) {
     post(id: $id) { ${postFields} }
@@ -113,9 +113,9 @@
     const data = await run('InProgressPosts', homeProgress, {first: 12, after: null});
     return pageOfPosts(data.inProgressPosts);
   }
-  async function featured() {
+  async function featured(cursor) {
     const data = await run('FeaturedPosts', homeFeatured, {
-      first: 12, filter: {hasVideoAsset: true, localization: TVI18n.language}, sort: {by: 'VIEWS', order: 'DESC'}
+      first: 12, after: cursor || null, filter: {hasVideoAsset: true, localization: TVI18n.language}, sort: {by: 'VIEWS', order: 'DESC'}
     });
     return pageOfPosts(data.featuredPosts);
   }

@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <AssemblyName>herohero-tv</AssemblyName>
-    <Version>1.7.0</Version>
+    <Version>1.7.1</Version>
     <RootNamespace>HeroheroTV.Setup</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -37,7 +37,7 @@
     <EmbeddedResource Include="$(NuGetPackageRoot)/microsoft.netcore.app.runtime.$(RuntimeIdentifier)/10.0.15/THIRD-PARTY-NOTICES.TXT" LogicalName="runtime-notices.txt" />
   </ItemGroup>
   <Target Name="VerifyReleaseWidget" BeforeTargets="PrepareForBuild">
-    <Error Condition="!Exists('$(WidgetPath)')" Text="Set WidgetPath to the signed HeroheroTV-1.7.0-public.wgt. / Zadejte cestu k veřejnému podepsanému WGT." />
+    <Error Condition="!Exists('$(WidgetPath)')" Text="Set WidgetPath to the signed HeroheroTV-1.7.1-public.wgt. / Zadejte cestu k veřejnému podepsanému WGT." />
     <ReadLinesFromFile File="$(MSBuildProjectDirectory)/../release-widget.sha256">
       <Output TaskParameter="Lines" ItemName="_ExpectedWidgetHash" />
     </ReadLinesFromFile>

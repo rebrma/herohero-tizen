@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $widget = (Resolve-Path -LiteralPath $WidgetPath).Path
 if ((Get-FileHash -LiteralPath $widget -Algorithm SHA256).Hash -ne (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../release-widget.sha256') -Raw).Trim().Split()[0]) {
-    throw 'Soubor WGT neodpovídá podepsanému veřejnému vydání 1.7.0.'
+    throw 'Soubor WGT neodpovídá podepsanému veřejnému vydání 1.7.1.'
 }
 $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 $base = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($BuildDirectory)
@@ -30,7 +30,7 @@ try {
         "-p:XmlLibraryDir=$packages/system.security.cryptography.xml/$runtime")
     & dotnet @argsPublish @paths
     if ($LASTEXITCODE) { throw 'Sestavení instalátoru selhalo.' }
-    $exe = Join-Path $publish 'HeroheroTV-1.7.0-Setup.exe'
+    $exe = Join-Path $publish 'HeroheroTV-1.7.1-Setup.exe'
     foreach ($lang in @('en','cs')) {
         $report = Join-Path $stage ("self-test-" + $lang + ".txt")
         $check = Start-Process -FilePath $exe -ArgumentList @('--lang',$lang,'--self-test', ('"' + $report + '"')) -WindowStyle Hidden -PassThru -Wait
@@ -38,8 +38,8 @@ try {
         Get-Content -LiteralPath $report -Encoding UTF8
     }
     [IO.Directory]::CreateDirectory($destination) | Out-Null
-    Copy-Item -LiteralPath $exe -Destination (Join-Path $destination 'HeroheroTV-1.7.0-Setup.exe') -Force
-    Get-FileHash -LiteralPath (Join-Path $destination 'HeroheroTV-1.7.0-Setup.exe') -Algorithm SHA256
+    Copy-Item -LiteralPath $exe -Destination (Join-Path $destination 'HeroheroTV-1.7.1-Setup.exe') -Force
+    Get-FileHash -LiteralPath (Join-Path $destination 'HeroheroTV-1.7.1-Setup.exe') -Algorithm SHA256
 } finally {
     Pop-Location
 }

@@ -86,6 +86,9 @@ header nav button, header nav a { white-space: nowrap; font-size: 27px; padding:
 .homeShelf { margin-bottom: 2vh; }
 .homeShelf h2 { font-size: 38px; letter-spacing: -1px; margin: 0 0 .4vh; }
 .homeRail { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; margin: 0 -12px; padding: 10px 12px; min-height: 74px; }
+#featuredTitle { display: inline-block; }
+#featuredStatus { color: #cec3da; font-size: 24px; margin-left: 1em; }
+.homeRail > .shelfPage { align-self: center; flex: 0 0 auto; margin: 0 20px 0 0; white-space: nowrap; }
 .homeRail::-webkit-scrollbar { display: none; }
 .homeRail > p { align-self: center; margin: 0 20px 0 0; font-size: 28px; color: #c9c4d5; }
 .homeCard { flex: 0 0 21.3vw; margin-right: 20px; padding: 0; text-align: left; background: #23212b; border: 2px solid #44404e; border-radius: 14px; overflow: hidden; }

@@ -10,9 +10,9 @@ Open the **[latest release](../../releases/latest)** and download the installer 
 
 | Your computer | Download | Installation guide |
 |---|---|---|
-| Windows 10 or 11, x64 | `HeroheroTV-1.7.0-Setup.exe` | Illustrated guide inside the installer, with a language selector |
-| Linux, x86-64 or ARM64 | `HeroheroTV-1.7.0-linux-*.tar.gz` | [English](docs/LINUX.md) · [Česky](docs/LINUX.cs.md) |
-| macOS, Apple silicon or Intel | `HeroheroTV-1.7.0-osx-*.tar.gz` | [English](docs/MACOS.md) · [Česky](docs/MACOS.cs.md) |
+| Windows 10 or 11, x64 | `HeroheroTV-1.7.1-Setup.exe` | Illustrated guide inside the installer, with a language selector |
+| Linux, x86-64 or ARM64 | `HeroheroTV-1.7.1-linux-*.tar.gz` | [English](docs/LINUX.md) · [Česky](docs/LINUX.cs.md) |
+| macOS, Apple silicon or Intel | `HeroheroTV-1.7.1-osx-*.tar.gz` | [English](docs/MACOS.md) · [Česky](docs/MACOS.cs.md) |
 
 To verify a download, compare its SHA-256 with the checksum file in the release. The OS-specific guides include the command.
 
@@ -34,6 +34,7 @@ To verify a download, compare its SHA-256 with the checksum file in the release.
 ## Watch with the remote
 
 - **Home** shows episodes in progress and popular episodes. Select an episode to read its description, resume from an available checkpoint or start over. If the TV and web have different saved positions, you can choose between them.
+- In **Home → Popular episodes**, press **Right** on the last card to load the next page. Press **Left** on its first card to go back. You can also use **More episodes** and **Previous**.
 - Use **Left** and **Right** on the timeline to preview a position, **OK** to seek and **Back** to cancel. Playback defaults to the highest available quality. The player offers manual selection when a stream has multiple resolutions.
 - Search for a creator to browse their posts. To subscribe, open the creator's subscription screen and scan the QR code on a phone to finish on Herohero.
 - To switch the TV interface language with the remote, select **Čeština** or **English** on the top menu. The choice persists across restarts. Titles and descriptions stay in the language supplied by each creator.
@@ -47,7 +48,7 @@ The app keeps a refresh token on the TV to restore your session. It does not sav
 | The installer cannot reach the TV | After restarting, check for **Develop Mode** in Apps. Make sure Host PC IP is the computer and the installer target is the TV. Guest Wi-Fi and VPNs may block a local connection. |
 | The TV immediately closes the connection | Disconnect the same TV from Tizen Studio or any other active SDB installer, then reconnect. |
 | The TV rejects an update | Tizen checks the widget's author. For a previous private build, keep its original signing profile to preserve the installed app and its data. |
-| Windows reports an unknown publisher | The Windows executable is distributed without Authenticode. Compare `Get-FileHash .\HeroheroTV-1.7.0-Setup.exe -Algorithm SHA256` with the release checksum file. The TV verifies the widget signature separately. |
+| Windows reports an unknown publisher | The Windows executable is distributed without Authenticode. Compare `Get-FileHash .\HeroheroTV-1.7.1-Setup.exe -Algorithm SHA256` with the release checksum file. The TV verifies the widget signature separately. |
 
 ## Building from source
 
@@ -60,7 +61,7 @@ The television client lives in [app/](app/) and its packaging allowlist is [app-
 For the Windows installer, install the .NET SDK specified in [setup/global.json](setup/global.json). Download the public widget from the matching release and place it next to the source directory. Build from the repository root:
 
 ```powershell
-.\setup\Build.ps1 -WidgetPath ..\HeroheroTV-1.7.0-public.wgt -OutputDirectory .\dist
+.\setup\Build.ps1 -WidgetPath ..\HeroheroTV-1.7.1-public.wgt -OutputDirectory .\dist
 ```
 
 See the [portable CLI project](portable/README.md) for Linux and macOS builds. The [Tizen Public signing script](setup-tools/Build-PublicWgt.ps1) can create a separate profile for your own distribution. Keep its private signing directory outside the repository and reuse it for subsequent updates.

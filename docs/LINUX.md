@@ -4,7 +4,7 @@ This terminal installer transfers the included signed app to a Samsung TV runnin
 
 ## Choose a download
 
-Run `uname -m` in a terminal. In the GitHub release assets, download **HeroheroTV-1.7.0-linux-x64.tar.gz** for `x86_64` (Intel or AMD), or **HeroheroTV-1.7.0-linux-arm64.tar.gz** for `aarch64` / `arm64`.
+Run `uname -m` in a terminal. In the GitHub release assets, download **HeroheroTV-1.7.1-linux-x64.tar.gz** for `x86_64` (Intel or AMD), or **HeroheroTV-1.7.1-linux-arm64.tar.gz** for `aarch64` / `arm64`.
 
 ## Prepare the TV
 
@@ -18,8 +18,8 @@ Open a terminal in the folder containing the downloaded archive. Run the followi
 
 ```sh
 case "$(uname -m)" in
-  x86_64) archive=HeroheroTV-1.7.0-linux-x64 ;;
-  aarch64|arm64) archive=HeroheroTV-1.7.0-linux-arm64 ;;
+  x86_64) archive=HeroheroTV-1.7.1-linux-x64 ;;
+  aarch64|arm64) archive=HeroheroTV-1.7.1-linux-arm64 ;;
 esac
 tar -xzf "$archive.tar.gz" && cd "$archive" && ./herohero-tv --lang en
 ```

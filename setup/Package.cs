@@ -7,7 +7,7 @@ namespace HeroheroTV.Setup;
 
 internal static class Package
 {
-    internal const string Version = "1.7.0";
+    internal const string Version = "1.7.1";
     internal const string FileName = "HeroheroTV.wgt";
     internal const string AppId = "HhPrivTv01.Viewer";
     internal const string PackageId = "HhPrivTv01";

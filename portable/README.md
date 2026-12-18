@@ -1,4 +1,4 @@
-# Herohero TV 1.7.0 · Linux & macOS
+# Herohero TV 1.7.1 · Linux & macOS
 
 [Český návod](#česky)
 
@@ -24,19 +24,19 @@ Průvodce při spuštění nabídne výběr jazyka s výchozí volbou podle syst
 
 ## Commands / Příkazy
 
-| Příkaz / Command | Výsledek / Result |
+| Command / Příkaz | Result / Výsledek |
 | --- | --- |
-| `./herohero-tv --help` | Nápověda pro příkazovou řádku / Command help |
-| `./herohero-tv --self-test` | Kontrola WGT, licence a simulace instalace bez TV / Verify the WGT, license files and a simulated installation offline |
-| `./herohero-tv --licenses` | Licence a oznámení autorů / Licenses and third-party notices |
+| `./herohero-tv --help` | Command help / Nápověda pro příkazovou řádku |
+| `./herohero-tv --self-test` | Verify the widget, licenses and a simulated installation offline / Kontrola widgetu, licencí a simulace instalace bez TV |
+| `./herohero-tv --licenses` | Licenses and third-party notices / Licence a oznámení autorů |
 
 ## Build / Sestavení
 
-Z adresáře `portable/` použij .NET SDK z `global.json`. Stáhni veřejný WGT z vydání 1.7.0. Proměnnou `WIDGET` nastav na jeho úplnou cestu. Zvol RID podle systému a procesoru.
+From the `portable/` directory, use the .NET SDK pinned in `global.json`. Download the public WGT from release 1.7.1. Set `WIDGET` to its absolute path and choose a runtime identifier for the target system.
 
-From the `portable/` directory, use the .NET SDK pinned in `global.json`. Download the public WGT from release 1.7.0. Set `WIDGET` to its absolute path and choose a runtime identifier for the target system.
+Z adresáře `portable/` použij .NET SDK z `global.json`. Stáhni veřejný WGT z vydání 1.7.1. Proměnnou `WIDGET` nastav na jeho úplnou cestu. Zvol RID podle systému a procesoru.
 
-| Systém / System | RID |
+| System / Systém | RID |
 | --- | --- |
 | Linux, Intel/AMD 64-bit | `linux-x64` |
 | Linux, ARM 64-bit | `linux-arm64` |
@@ -44,19 +44,25 @@ From the `portable/` directory, use the .NET SDK pinned in `global.json`. Downlo
 | macOS, Intel | `osx-x64` |
 
 ```sh
-WIDGET="/path/to/HeroheroTV-1.7.0-public.wgt"
+WIDGET="/path/to/HeroheroTV-1.7.1-public.wgt"
 RID="linux-x64"
-dotnet restore HeroheroTV.csproj --locked-mode
+dotnet restore HeroheroTV.csproj --locked-mode -p:WidgetPath="$WIDGET"
 dotnet publish HeroheroTV.csproj -c Release -r "$RID" --self-contained true \
   --no-restore -p:WidgetPath="$WIDGET" -o "publish/$RID"
 ```
 
-Na cílovém systému / On the target system:
+On the target system / Na cílovém systému:
 
 ```sh
 "./publish/$RID/herohero-tv" --self-test
 ```
 
+The portable installer shares the Windows installer's SDB transport and signed widget identity and SHA-256 checks. It connects, installs the embedded widget, and optionally launches the app. [TizenSdb.Core](https://github.com/PatrickSt1991/tizen-sdb) · [Third-party notices](THIRD-PARTY.txt)
+
 Instalátor používá stejný transport SDB, kontrolu SHA-256 a kontrolu identity podepsaného WGT jako sestavení pro Windows. Průvodce posílá pouze požadavky na připojení, instalaci zvoleného widgetu a volitelné spuštění aplikace.
 
-The portable installer shares the Windows installer's SDB transport and signed widget identity and SHA-256 checks. It connects, installs the embedded widget, and optionally launches the app. [TizenSdb.Core](https://github.com/PatrickSt1991/tizen-sdb) · [Third-party notices](THIRD-PARTY.txt)
+## GitHub Releases
+
+The **Build portable installers** workflow builds and tests all four archives on their target platforms. Maintainers can enable **Upload the tested archives to the matching prerelease** when running it to attach the archives to the prerelease tagged at that commit. The matching signed widget must already be attached to that prerelease.
+
+Workflow **Build portable installers** sestaví a otestuje všechny čtyři archivy přímo na cílových platformách. Při spuštění může správce zapnout **Upload the tested archives to the matching prerelease**. Archivy se přiloží k předběžnému vydání, jehož tag ukazuje na stejný commit. V tomto vydání už musí být nahraný odpovídající podepsaný widget.

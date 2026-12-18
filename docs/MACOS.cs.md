@@ -4,12 +4,12 @@ Instalátor používá **Terminál** a nainstaluje aplikaci na **Samsung TV s Ti
 
 ## 1. Stáhni správný soubor
 
-V menu ** → O tomto Macu** se podívej na položku **Čip** nebo **Procesor**. V části **Assets** vydání Herohero TV 1.7.0 na GitHubu vyber odpovídající archiv.
+V menu ** → O tomto Macu** se podívej na položku **Čip** nebo **Procesor**. V části **Assets** vydání Herohero TV 1.7.1 na GitHubu vyber odpovídající archiv.
 
 | Mac | Soubor |
 |---|---|
-| Čip Apple řady M | `HeroheroTV-1.7.0-osx-arm64.tar.gz` |
-| Procesor Intel | `HeroheroTV-1.7.0-osx-x64.tar.gz` |
+| Čip Apple řady M | `HeroheroTV-1.7.1-osx-arm64.tar.gz` |
+| Procesor Intel | `HeroheroTV-1.7.1-osx-x64.tar.gz` |
 
 ## 2. Připrav televizor
 

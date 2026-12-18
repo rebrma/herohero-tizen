@@ -19,11 +19,11 @@
     <PathMap>$(MSBuildProjectDirectory)=/src/installer,$(BaseIntermediateOutputPath)=/build</PathMap>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
-    <AssemblyName>HeroheroTV-1.7.0-Setup</AssemblyName>
+    <AssemblyName>HeroheroTV-1.7.1-Setup</AssemblyName>
     <RootNamespace>HeroheroTV.Setup</RootNamespace>
     <Product>Herohero TV pro Samsung TV</Product>
     <Description>Instalační průvodce pro Herohero TV</Description>
-    <Version>1.7.0</Version>
+    <Version>1.7.1</Version>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>

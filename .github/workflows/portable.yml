@@ -2,6 +2,11 @@ name: Build portable installers
 
 on:
   workflow_dispatch:
+    inputs:
+      upload_preview:
+        description: Upload the tested archives to the matching prerelease
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,8 +44,8 @@ jobs:
       RID: ${{ matrix.rid }}
       EXPECTED_NATIVE: ${{ matrix.native }}
       PLATFORM_GUIDE: ${{ matrix.guide }}
-      BUNDLE: HeroheroTV-1.7.0-${{ matrix.rid }}
-      WIDGET: HeroheroTV-1.7.0-public.wgt
+      BUNDLE: HeroheroTV-1.7.1-${{ matrix.rid }}
+      WIDGET: HeroheroTV-1.7.1-public.wgt
       DOTNET_NOLOGO: '1'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
@@ -60,7 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(uname -s) $(uname -m)" = "$EXPECTED_NATIVE"
-          gh release download v1.7.0 --repo "$GITHUB_REPOSITORY" \
+          gh release download v1.7.1 --repo "$GITHUB_REPOSITORY" \
             --pattern "$WIDGET" --dir "$RUNNER_TEMP"
           WIDGET_SHA256="$(tr -d '[:space:]' < release-widget.sha256 | tr '[:upper:]' '[:lower:]')"
           cd "$RUNNER_TEMP"
@@ -111,3 +116,40 @@ jobs:
             dist/${{ env.BUNDLE }}.tar.gz.sha256
           if-no-files-found: error
           compression-level: 0
+
+  upload:
+    name: Attach tested archives to prerelease
+    needs: package
+    if: inputs.upload_preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: 1.7.1
+    steps:
+      - name: Verify the release target and attach archives
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh release view "$tag" --json isPrerelease --jq .isPrerelease)" = true
+          gh run download "$GITHUB_RUN_ID" --dir artifacts --pattern "HeroheroTV-$VERSION-*"
+          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64; do
+            bundle="HeroheroTV-$VERSION-$rid"
+            archive="$bundle.tar.gz"
+            (
+              cd "artifacts/$bundle"
+              expected="$(sha256sum "$archive")"
+              test "$expected" = "$(cat "$archive.sha256")"
+              existing="$(gh release view "$tag" --json assets | jq -r --arg name "$archive" '.assets[] | select(.name == $name) | .digest')"
+              if [[ -n "$existing" ]]; then
+                test "$existing" = "sha256:${expected%% *}"
+              else
+                gh release upload "$tag" "$archive"
+              fi
+            )
+          done
